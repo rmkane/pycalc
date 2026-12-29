@@ -52,6 +52,16 @@ make check
 
 For example, when changing precedence, assert the tree shape in
 `tests/test_parser.py` and the numerical result in `tests/test_calculator.py`.
+
+Add new syntax, operators, and functions to the table in `tests/test_examples.py`.
+Each row gives an expression, its syntax tree, and its exact printed answer.
+A test fails if an operator, constant, or function has no row. Result tables in
+the [expression](expressions.md) and [function](math-functions.md) articles are
+tested too, as are commands shown with a `$` prompt.
+
+When changing an AST format, update its complete expected output in
+`tests/test_formatters.py`.
+
 See [Architecture](architecture.md) for how the stages fit together.
 
 ## Dependencies and packaging

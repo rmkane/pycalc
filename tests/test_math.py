@@ -1,6 +1,5 @@
 import json
 import math
-from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -128,53 +127,3 @@ def test_signed_name_argument(
 ) -> None:
     assert main([source]) == 0
     assert capsys.readouterr().out == expected
-
-
-@pytest.mark.parametrize(
-    ("output_format", "expected"),
-    [
-        ("sexpr", "(hypot 3 (- 4))"),
-        (
-            "tree",
-            """\
-CallNode("hypot")
-├── LiteralNode(3)
-└── UnaryNode("-")
-    └── LiteralNode(4)""",
-        ),
-        (
-            "yaml",
-            """\
-type: "call"
-name: "hypot"
-arguments:
-  - type: "literal"
-    value: 3
-  - type: "unary"
-    operator: "-"
-    operand:
-      type: "literal"
-      value: 4""",
-        ),
-        (
-            "mermaid",
-            """\
-flowchart TD
-    n0["hypot"]
-    n1["3"]
-    n0 -->|argument 1| n1
-    n2["-"]
-    n3["4"]
-    n2 -->|operand| n3
-    n0 -->|argument 2| n2""",
-        ),
-    ],
-)
-def test_two_argument_formats(output_format: str, expected: str) -> None:
-    assert format_ast(parse_source("hypot(3, -4)"), output_format) == expected
-
-
-def test_two_argument_xml() -> None:
-    root = ET.fromstring(format_ast(parse_source("hypot(3, 4)"), "xml"))
-    values = [node.text for node in root.findall("./arguments/argument/value")]
-    assert values == ["3", "4"]

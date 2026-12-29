@@ -6,7 +6,7 @@ import pytest
 
 from pycalc import parse_source
 from pycalc.ast import LiteralNode, Node, format_tree
-from pycalc.formatters import format_ast
+from pycalc.formatters import FORMATTERS, format_ast
 
 EXAMPLE = parse_source("-2 / 0")
 
@@ -80,3 +80,140 @@ def test_unknown_node() -> None:
 def test_json_rejects_nonfinite_numbers() -> None:
     with pytest.raises(ValueError):
         format_ast(LiteralNode(float("inf")), "json")
+
+
+# The complete output of every format for one tree with all five node types.
+EVERY_NODE = "-pi + hypot(3, -4.0)"
+EXPECTED = {
+    "sexpr": "(+ (- pi) (hypot 3 (- 4.0)))",
+    "tree": """\
+BinaryNode("+")
+├── UnaryNode("-")
+│   └── NameNode("pi")
+└── CallNode("hypot")
+    ├── LiteralNode(3)
+    └── UnaryNode("-")
+        └── LiteralNode(4.0)""",
+    "json": """\
+{
+  "type": "binary",
+  "operator": "+",
+  "left": {
+    "type": "unary",
+    "operator": "-",
+    "operand": {
+      "type": "name",
+      "name": "pi"
+    }
+  },
+  "right": {
+    "type": "call",
+    "name": "hypot",
+    "arguments": [
+      {
+        "type": "literal",
+        "value": 3
+      },
+      {
+        "type": "unary",
+        "operator": "-",
+        "operand": {
+          "type": "literal",
+          "value": 4.0
+        }
+      }
+    ]
+  }
+}""",
+    "yaml": """\
+type: "binary"
+operator: "+"
+left:
+  type: "unary"
+  operator: "-"
+  operand:
+    type: "name"
+    name: "pi"
+right:
+  type: "call"
+  name: "hypot"
+  arguments:
+    - type: "literal"
+      value: 3
+    - type: "unary"
+      operator: "-"
+      operand:
+        type: "literal"
+        value: 4.0""",
+    "xml": """\
+<ast>
+  <type>binary</type>
+  <operator>+</operator>
+  <left>
+    <type>unary</type>
+    <operator>-</operator>
+    <operand>
+      <type>name</type>
+      <name>pi</name>
+    </operand>
+  </left>
+  <right>
+    <type>call</type>
+    <name>hypot</name>
+    <arguments>
+      <argument>
+        <type>literal</type>
+        <value>3</value>
+      </argument>
+      <argument>
+        <type>unary</type>
+        <operator>-</operator>
+        <operand>
+          <type>literal</type>
+          <value>4.0</value>
+        </operand>
+      </argument>
+    </arguments>
+  </right>
+</ast>""",
+    "dot": """\
+digraph AST {
+    n0 [label="+"];
+    n1 [label="-"];
+    n2 [label="pi"];
+    n1 -> n2 [label="operand"];
+    n0 -> n1 [label="left"];
+    n3 [label="hypot"];
+    n4 [label="3"];
+    n3 -> n4 [label="argument 1"];
+    n5 [label="-"];
+    n6 [label="4.0"];
+    n5 -> n6 [label="operand"];
+    n3 -> n5 [label="argument 2"];
+    n0 -> n3 [label="right"];
+}""",
+    "mermaid": """\
+flowchart TD
+    n0["+"]
+    n1["-"]
+    n2["pi"]
+    n1 -->|operand| n2
+    n0 -->|left| n1
+    n3["hypot"]
+    n4["3"]
+    n3 -->|argument 1| n4
+    n5["-"]
+    n6["4.0"]
+    n5 -->|operand| n6
+    n3 -->|argument 2| n5
+    n0 -->|right| n3""",
+}
+
+
+@pytest.mark.parametrize("name", FORMATTERS)
+def test_complete_output(name: str) -> None:
+    assert format_ast(parse_source(EVERY_NODE), name) == EXPECTED[name]
+
+
+def test_single_argument_edge_is_not_numbered() -> None:
+    assert "n0 -->|argument| n1" in format_ast(parse_source("sin(0)"), "mermaid")
