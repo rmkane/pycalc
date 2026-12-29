@@ -88,3 +88,20 @@ def test_declining_does_not_tag(
     with pytest.raises(SystemExit, match="cancelled"):
         release.push_tag("v9.9.9")
     assert not commands
+
+
+@pytest.mark.parametrize("draft", ["true", "false"])
+def test_publish_only_drafts(
+    release: ModuleType, monkeypatch: pytest.MonkeyPatch, draft: str
+) -> None:
+    commands: list[tuple[str, ...]] = []
+    monkeypatch.setattr(release, "project_version", lambda: "9.9.9")
+    monkeypatch.setattr(release, "capture", lambda *command: draft)
+    monkeypatch.setattr(release, "run", lambda *command: commands.append(command))
+    if draft == "true":
+        release.publish()
+        assert commands == [("gh", "release", "edit", "v9.9.9", "--draft=false")]
+        return
+    with pytest.raises(SystemExit, match="already published"):
+        release.publish()
+    assert not commands

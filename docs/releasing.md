@@ -50,8 +50,21 @@ the tag yourself. The command:
 3. Waits for CI to test the tag and build the wheel and source archive.
 4. Attaches both files to a draft release, with the changelog section as notes.
 
-Review the draft on the GitHub Releases page and publish it. Return to daily
-work with `git switch develop`.
+Review the draft on the GitHub Releases page and edit its notes if needed. Then
+make it public and return to daily work.
+
+```sh
+make publish
+git switch develop
+```
+
+`make publish` publishes the draft for the current project version. It is the
+same as selecting **Publish release** on GitHub or running this command with
+the release's tag.
+
+```sh
+gh release edit v0.2.0 --draft=false
+```
 
 ## Recover from a failure
 

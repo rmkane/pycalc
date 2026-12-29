@@ -1,5 +1,6 @@
-"""Tag the current version if needed, then draft its GitHub release."""
+"""Draft or publish the GitHub release for the current project version."""
 
+import argparse
 import subprocess
 import tempfile
 import time
@@ -85,9 +86,14 @@ def draft_release(tag: str, notes: str) -> None:
         )
 
 
-def release() -> None:
+def project_version() -> str:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    version = project["project"]["version"]
+    return str(project["project"]["version"])
+
+
+def draft() -> None:
+    """Tag the version if needed, then draft its release."""
+    version = project_version()
     tag = f"v{version}"
     if not capture("git", "ls-remote", "origin", f"refs/tags/{tag}"):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -97,12 +103,25 @@ def release() -> None:
     run("git", "fetch", "--quiet", "origin", "tag", tag)
     notes = release_notes(capture("git", "show", f"{tag}:CHANGELOG.md"), version)
     draft_release(tag, notes)
-    print(f"Drafted {tag}. Review and publish it on the GitHub Releases page.")
+    print(f"Drafted {tag}. Review it on GitHub, then run make publish.")
+
+
+def publish() -> None:
+    """Make the reviewed draft public."""
+    tag = f"v{project_version()}"
+    query = ("--json", "isDraft", "--jq", ".isDraft")
+    if capture("gh", "release", "view", tag, *query) != "true":
+        raise SystemExit(f"{tag} is already published")
+    run("gh", "release", "edit", tag, "--draft=false")
+    print(f"Published {tag}")
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("draft", "publish"))
+    action = parser.parse_args().action
     try:
-        release()
+        draft() if action == "draft" else publish()
     except subprocess.CalledProcessError as error:
         command = " ".join(error.cmd[:3])
         raise SystemExit(f"Release stopped: {command} failed") from error

@@ -56,13 +56,16 @@ format: ## Format Python files with Ruff
 
 ##@ Packaging
 
-.PHONY: build release
+.PHONY: build release publish
 
 build: lock-check ## Build the source archive and wheel in dist/
 	uv build
 
 release: ## Tag the current version and draft its GitHub release
-	@uv run --locked python scripts/release.py
+	@uv run --locked python scripts/release.py draft
+
+publish: ## Publish the drafted GitHub release for the current version
+	@uv run --locked python scripts/release.py publish
 
 ##@ Checks
 
