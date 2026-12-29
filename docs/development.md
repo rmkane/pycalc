@@ -74,7 +74,8 @@ It preserves `.venv`.
 
 ## Coverage
 
-`make check` includes `make coverage`. The terminal report lists missed lines
+Aim for 100% statement and branch coverage. `make check` includes `make coverage`.
+Both fail if combined coverage falls below 95%. The terminal report lists missed lines
 and branches in `src/pycalc`. Open `htmlcov/index.html` to inspect each module.
 Use `make test` for a quicker run without coverage instrumentation.
 
