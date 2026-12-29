@@ -106,3 +106,8 @@ clean: ## Remove untracked build artifacts and tool caches
 		-o -path ./dist -o -path ./wheels -o -path ./.mypy_cache \
 		-o -path ./.pytest_cache -o -path ./.ruff_cache -o -path ./htmlcov \) \
 		-prune -exec find {} -depth -type d -empty -delete \;
+
+.PHONY: docs-check
+
+docs-check: ## Check local Markdown links and run Python examples
+	uv run --locked pytest tests/test_docs.py

@@ -1,4 +1,8 @@
+import contextlib
+
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from pycalc import calculate, parse_source
 from pycalc.limits import MAX_INTEGER_BITS, MAX_SOURCE_CHARS
@@ -25,4 +29,15 @@ def test_oversized_result(source: str) -> None:
 @pytest.mark.parametrize("source", ["1e999", "1e308 * 2"])
 def test_nonfinite(source: str) -> None:
     with pytest.raises(OverflowError, match="non-finite"):
+        calculate(source)
+
+
+@given(st.integers(), st.integers().filter(bool))
+def test_divmod_matches_python(a: int, b: int) -> None:
+    assert (calculate(f"{a}//{b}"), calculate(f"{a}%{b}")) == divmod(a, b)
+
+
+@given(st.text(alphabet="0123456789 ()[]{}+-*/%^@.e", max_size=80))
+def test_malformed_input_has_predictable_errors(source: str) -> None:
+    with contextlib.suppress(ValueError, ArithmeticError):
         calculate(source)

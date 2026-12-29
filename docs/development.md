@@ -103,3 +103,11 @@ Review the proposed version, then omit `--dry-run` to apply it. Replace
 under a dated version heading and leave an empty Unreleased section above it.
 Run `make check` and `make build`, then include the updated `pyproject.toml`,
 `uv.lock`, and changelog in the release commit.
+
+## Additional checks
+
+- `make docs-check` runs the documentation tests for local links, section
+  anchors, the README index, and Python examples. These run in `make check` too.
+
+Hypothesis checks division identities and generates malformed input. Subprocess
+tests exercise the CLI with real pipes.
