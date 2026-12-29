@@ -6,9 +6,26 @@
 - Commit `uv.lock`, but not `.venv`, caches, or generated files.
 - Run `make` to list commands; use `make install-hooks` to enable Git hooks.
 - Run `make check` before committing.
-- Keep functions small, focused, and preferably pure; annotate their signatures.
-- Use 88-character lines and prefer the standard library over new dependencies.
 - Use pytest for normal behavior, edge cases, and bug regression tests.
+
+## Code style
+
+- Keep functions small and focused on one responsibility. Annotate parameters
+  and return types, and use names that describe their purpose.
+- Separate concerns. Keep tokenization, parsing, evaluation, and formatting
+  independent. Let the CLI and REPL handle input, output, and exit status.
+- Prefer pure functions. Pass dependencies explicitly, return results, and
+  avoid mutating caller-owned data or shared state.
+- Prefer composition. Build larger operations from small functions, as
+  `calculate` does by passing the result of `parse_source` to `evaluate`.
+- Follow DRY (don't repeat yourself). Give each domain rule a single home.
+  Extract shared logic when callers need the same behavior and change together.
+- Use guard clauses for invalid inputs and simple cases. Return or raise early
+  to keep the main path easy to follow. Use `continue` to skip loop iterations.
+- Catch specific exceptions where recovery or a useful diagnostic is possible.
+  Preserve the original cause when translating exceptions.
+- Keep lines within 88 characters and prefer the standard library over new
+  dependencies.
 
 ## Documentation
 
