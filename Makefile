@@ -1,0 +1,80 @@
+.DEFAULT_GOAL := help
+
+CYAN := \033[36m
+GREEN := \033[32m
+YELLOW := \033[33m
+RESET := \033[0m
+
+##@ General
+
+.PHONY: help
+
+help: ## Show available targets
+	@printf "\n$(CYAN)Usage:$(RESET) make $(CYAN)<goal>$(RESET)\n\n"
+	@awk 'BEGIN {FS = ":.*## "} \
+		/^##@ / {printf "\n$(YELLOW)%s$(RESET)\n", substr($$0, 5)} \
+		/^[a-zA-Z_-]+:.*## / {printf "  $(CYAN)%-15s$(RESET) %s\n", $$1, $$2}' \
+		$(MAKEFILE_LIST)
+
+##@ Setup
+
+.PHONY: install install-hooks
+
+install: ## Install project dependencies
+	@printf "$(YELLOW)==>$(RESET) Installing dependencies\n"
+	uv sync
+
+install-hooks: ## Install the Git pre-commit hook
+	@printf "$(YELLOW)==>$(RESET) Installing Git hooks\n"
+	./scripts/install-hooks.sh
+
+##@ Development
+
+.PHONY: run format
+
+run: install ## Run the pycalc application
+	@printf "$(GREEN)==>$(RESET) Running pycalc\n"
+	uv run pycalc
+
+format: ## Format Python files with Ruff
+	@printf "$(YELLOW)==>$(RESET) Formatting Python files\n"
+	uv run ruff format .
+
+##@ Checks
+
+.PHONY: check format-check typecheck lint test
+
+check: install typecheck lint test ## Run type checks, lint, and tests
+
+format-check: ## Check Python formatting
+	@printf "$(GREEN)==>$(RESET) Checking formatting\n"
+	uv run ruff format --check .
+
+typecheck: install ## Run mypy type checks
+	@printf "$(GREEN)==>$(RESET) Running type checks\n"
+	uv run mypy .
+
+lint: install ## Check Python style with Ruff
+	@printf "$(GREEN)==>$(RESET) Checking lint\n"
+	uv run ruff check .
+
+test: install ## Run the pytest suite
+	@printf "$(GREEN)==>$(RESET) Running tests\n"
+	uv run pytest
+
+##@ Cleanup
+
+.PHONY: clean
+
+clean: ## Remove untracked build artifacts and tool caches
+	@printf "$(YELLOW)==>$(RESET) Cleaning build artifacts\n"
+	git clean -fdx -- \
+		':(glob)**/__pycache__' ':(glob)**/*.py[co]' ':(glob)**/*.egg-info' \
+		':(top)build' ':(top)dist' ':(top)wheels' \
+		':(top).mypy_cache' ':(top).pytest_cache' ':(top).ruff_cache' \
+		':(top).coverage' ':(top)htmlcov' ':(exclude,top).venv'
+	find . \( -name .git -o -name .venv \) -prune -o -type d \
+		\( -name __pycache__ -o -name '*.egg-info' -o -path ./build \
+		-o -path ./dist -o -path ./wheels -o -path ./.mypy_cache \
+		-o -path ./.pytest_cache -o -path ./.ruff_cache -o -path ./htmlcov \) \
+		-prune -exec find {} -depth -type d -empty -delete \;
