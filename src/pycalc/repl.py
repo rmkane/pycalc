@@ -2,6 +2,7 @@ from collections.abc import Callable
 from contextlib import suppress
 from typing import Final
 
+from .exit_codes import ExitCode
 from .version import PROGRAM_NAME, VERSION_LABEL
 
 PROMPT: Final = f"{PROGRAM_NAME}> "
@@ -15,7 +16,7 @@ HELP_TEXT: Final = (
 )
 
 
-def run_repl(run_expression: Callable[[str], int]) -> int:
+def run_repl(run_expression: Callable[[str], ExitCode]) -> ExitCode:
     with suppress(ImportError):
         import readline  # noqa: F401 - enable input editing and session history
 
@@ -26,13 +27,13 @@ def run_repl(run_expression: Callable[[str], int]) -> int:
             source = input(PROMPT)
             line = source.strip()
             if line in EXIT_COMMANDS:
-                return 0
+                return ExitCode.SUCCESS
             if line == HELP_COMMAND:
                 print(HELP_TEXT)
             elif line:
                 run_expression(source)
         except EOFError:
             print()
-            return 0
+            return ExitCode.SUCCESS
         except KeyboardInterrupt:
             print()

@@ -8,21 +8,19 @@ from pathlib import Path
 from typing import Final
 
 from . import ExpressionError, calculate, parse_source
+from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
 from .limits import MAX_SOURCE_CHARS
 from .output import write_output
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
-EXIT_SUCCESS: Final = 0
-EXIT_ERROR: Final = 1
-EXIT_INTERRUPTED: Final = 130
 _SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(\[{+\s]")
 
 
 def run_expression(
     source: str, *, ast_format: str | None = None, output: Path | None = None
-) -> int:
+) -> ExitCode:
     try:
         result = (
             format_ast(parse_source(source), ast_format)
@@ -41,8 +39,8 @@ def run_expression(
     except (ValueError, ArithmeticError) as error:
         print(f"Error: {error}", file=sys.stderr)
     else:
-        return EXIT_SUCCESS
-    return EXIT_ERROR
+        return ExitCode.SUCCESS
+    return ExitCode.ERROR
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -90,7 +88,7 @@ def normalize_args(args: Sequence[str]) -> list[str]:
     ]
 
 
-def _dispatch(argv: Sequence[str] | None) -> int:
+def _dispatch(argv: Sequence[str] | None) -> ExitCode:
     parser = build_parser()
     args = sys.argv[1:] if argv is None else argv
     options = parser.parse_args(normalize_args(args))
@@ -118,16 +116,16 @@ def _dispatch(argv: Sequence[str] | None) -> int:
     return run(source)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Sequence[str] | None = None) -> ExitCode:
     try:
         return _dispatch(argv)
     except KeyboardInterrupt:
-        return EXIT_INTERRUPTED
+        return ExitCode.INTERRUPTED
     except BrokenPipeError:
         # Prevent a second flush to the closed pipe during interpreter shutdown.
         with open(os.devnull, "w") as sink:
             os.dup2(sink.fileno(), sys.stdout.fileno())
-        return EXIT_ERROR
+        return ExitCode.ERROR
     except OSError as error:
         print(f"Error: {error}", file=sys.stderr)
-        return EXIT_ERROR
+        return ExitCode.ERROR

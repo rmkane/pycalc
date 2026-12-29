@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from pycalc.cli import main
+from pycalc.exit_codes import ExitCode
 
 
 @pytest.mark.parametrize("args", [["-2^2"], ["-2", "^", "2"], ["--", "-2^2"]])
@@ -69,7 +70,7 @@ def test_negative_operand(capsys: pytest.CaptureFixture[str]) -> None:
 def test_unknown_option(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--bogus"])
-    assert exc.value.code == 2
+    assert exc.value.code == ExitCode.USAGE
     assert "--bogus" in capsys.readouterr().err
 
 
