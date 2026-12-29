@@ -18,9 +18,8 @@ from .tokenizer import NUMBER_PATTERN, Tokens
 
 type ParseResult = tuple[Node, int]
 type Names = Mapping[str, Number]
-type Parser = Callable[[Tokens, int, Names], ParseResult]
+type Parser = Callable[[Tokens, int, Names | None], ParseResult]
 
-NO_NAMES: Final[Names] = MappingProxyType({})
 GROUPING_PAIRS: Final = MappingProxyType({"(": ")", "[": "]", "{": "}"})
 
 
@@ -32,8 +31,16 @@ def peek(tokens: Tokens, pos: int) -> str:
     return tokens[pos] if pos < len(tokens) else ""
 
 
+def describe_unknown_name(name: str, names: Names | None, is_call: bool) -> str:
+    if is_call:
+        return f"unknown function {name!r}"
+    if names is None:
+        return f"unknown name {name!r}"
+    return f"unassigned variable {name!r}"
+
+
 def parse_arguments(
-    tokens: Tokens, pos: int, names: Names, name: str
+    tokens: Tokens, pos: int, names: Names | None, name: str
 ) -> tuple[tuple[Node, ...], int]:
     """Read exactly the arguments that name takes, starting at its bracket."""
     arity = FUNCTIONS[name].arity
@@ -54,7 +61,7 @@ def parse_arguments(
     return tuple(arguments), pos
 
 
-def parse_call(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+def parse_call(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     name = tokens[pos]
     if peek(tokens, pos + 1) != "(":
         raise ParseError(f"expected '(' after {name}", pos + 1)
@@ -64,17 +71,18 @@ def parse_call(tokens: Tokens, pos: int, names: Names) -> ParseResult:
     return CallNode(name, arguments), end + 1
 
 
-def parse_primary(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+def parse_primary(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     token = peek(tokens, pos)
     if token in FUNCTIONS:
         return parse_call(tokens, pos, names)
     name = CONSTANT_ALIASES.get(token, token)
     if name in CONSTANTS or name == "ans":
         return NameNode(name), pos + 1
-    if token in names:
+    if names and token in names:
         return LiteralNode(names[token]), pos + 1
     if token.isidentifier():
-        raise ParseError(f"unknown name {token!r}", pos)
+        is_call = peek(tokens, pos + 1) == "("
+        raise ParseError(describe_unknown_name(token, names, is_call), pos)
     if token in GROUPING_PAIRS:
         expected = GROUPING_PAIRS[token]
         node, pos = parse_expression(tokens, pos + 1, names)
@@ -93,7 +101,7 @@ def parse_primary(tokens: Tokens, pos: int, names: Names) -> ParseResult:
     raise ParseError(f"expected a number or opening bracket{detail}", pos)
 
 
-def parse_power(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+def parse_power(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     left, pos = parse_primary(tokens, pos, names)
     op = peek(tokens, pos)
     if is_operator(op, POWER_OPS):
@@ -102,7 +110,7 @@ def parse_power(tokens: Tokens, pos: int, names: Names) -> ParseResult:
     return left, pos
 
 
-def parse_unary(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+def parse_unary(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     op = peek(tokens, pos)
     if is_operator(op, UNARY_OPERATORS):
         operand, pos = parse_unary(tokens, pos + 1, names)
@@ -113,7 +121,7 @@ def parse_unary(tokens: Tokens, pos: int, names: Names) -> ParseResult:
 def parse_chain(
     tokens: Tokens,
     pos: int,
-    names: Names,
+    names: Names | None,
     operand: Parser,
     operators: tuple[BinaryOp, ...],
 ) -> ParseResult:
@@ -124,16 +132,19 @@ def parse_chain(
     return left, pos
 
 
-def parse_term(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+def parse_term(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     return parse_chain(tokens, pos, names, parse_unary, MULTIPLICATIVE_OPS)
 
 
-def parse_expression(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+def parse_expression(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     return parse_chain(tokens, pos, names, parse_term, ADDITIVE_OPS)
 
 
-def parse(tokens: Tokens, names: Names = NO_NAMES) -> Node:
-    """Build a syntax tree, replacing each caller-supplied name with its value."""
+def parse(tokens: Tokens, names: Names | None = None) -> Node:
+    """Build a syntax tree, replacing each variable in names with its value.
+
+    Pass None where variables are unsupported.
+    """
     node, pos = parse_expression(tokens, 0, names)
     if pos != len(tokens):
         token = tokens[pos]

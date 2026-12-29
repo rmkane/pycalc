@@ -18,7 +18,7 @@ from .formatters import FORMATTERS, format_ast
 from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS
 from .limits import MAX_SOURCE_CHARS
 from .output import format_number, write_lines
-from .parser import NO_NAMES, Names
+from .parser import Names
 from .repl import run_repl
 from .tokenizer import tokenize
 from .version import PROGRAM_NAME, VERSION_LABEL
@@ -28,7 +28,7 @@ _SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 
 
 def _render(
-    source: str, ans: Number | None, variables: Names, mode: str | None
+    source: str, ans: Number | None, variables: Names | None, mode: str | None
 ) -> Number | str:
     if mode == "tokens":
         return json.dumps(tokenize(source))
@@ -41,7 +41,7 @@ def _render(
 def run_expression(
     source: str,
     ans: Number | None = None,
-    variables: Names = NO_NAMES,
+    variables: Names | None = None,
     *,
     mode: str | None = None,
     output: Path | None = None,

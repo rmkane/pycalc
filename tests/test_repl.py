@@ -182,7 +182,7 @@ def test_double_equals_is_not_assignment(session: Session) -> None:
     answers, errors = session("r == 5", "r")
     assert not answers
     assert "got '='" in errors
-    assert "unknown name 'r'" in errors
+    assert "unassigned variable 'r'" in errors
 
 
 def test_list_and_reset_variables(session: Session) -> None:
@@ -194,7 +194,7 @@ def test_list_and_reset_variables(session: Session) -> None:
         *(empty, "5", "2.5", "r = 5", "h = 2.5"),
         *("Cleared variables and ans.", empty),
     ]
-    assert "unknown name 'r'" in errors
+    assert "unassigned variable 'r'" in errors
     assert "ans requires a previous result" in errors
 
 
@@ -214,3 +214,10 @@ def test_assignment_only_works_at_the_prompt(
     output = capsys.readouterr()
     assert not output.out
     assert "unknown name 'r'" in output.err
+
+
+def test_unassigned_variable(session: Session) -> None:
+    answers, errors = session("a = 1", "a*c", "c(2)")
+    assert answers == ["1"]
+    assert "unassigned variable 'c' at line 1, column 3\na*c\n  ^" in errors
+    assert "unknown function 'c' at line 1, column 1" in errors

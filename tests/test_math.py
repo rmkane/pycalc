@@ -127,3 +127,12 @@ def test_signed_name_argument(
 ) -> None:
     assert main([source]) == 0
     assert capsys.readouterr().out == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [("2 * foo", "unknown name 'foo'"), ("foo(2)", "unknown function 'foo'")],
+)
+def test_unknown_names(source: str, message: str) -> None:
+    with pytest.raises(ExpressionError, match=message):
+        calculate(source)

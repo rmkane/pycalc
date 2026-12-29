@@ -12,7 +12,7 @@ from .output import format_number
 from .parser import Names
 from .version import PROGRAM_NAME, VERSION_LABEL
 
-type RunExpression = Callable[[str, Number | None, Names], Number | str | None]
+type RunExpression = Callable[[str, Number | None, Names | None], Number | str | None]
 
 PROMPT: Final = f"{PROGRAM_NAME}> "
 EXIT_COMMANDS: Final = frozenset({"exit", "quit"})
@@ -93,9 +93,10 @@ def run_repl(run_expression: RunExpression, *, inspecting: bool = False) -> Exit
                 variables.clear()
                 print("Cleared variables and ans.")
             elif line:
-                name, expression = (
-                    ("", source) if inspecting else split_assignment(source)
-                )
+                if inspecting:
+                    run_expression(source, ans, None)
+                    continue
+                name, expression = split_assignment(source)
                 result = run_expression(expression, ans, variables)
                 if isinstance(result, (int, float)):
                     ans = result

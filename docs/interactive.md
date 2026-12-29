@@ -50,6 +50,7 @@ pycalc> area / 2
 - Names use letters, digits, and underscores, and cannot start with a digit.
   Uppercase and lowercase letters are different.
 - Built-in names such as `pi`, `sin`, `ans`, and `vars` cannot be assigned.
+- Using a name before assigning it reports an `unassigned variable` error.
 - A variable keeps the value it was given. Changing `r` does not update `area`.
 - A failed assignment leaves the old value in place.
 - Assigning a value also updates `ans`.
