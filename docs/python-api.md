@@ -31,9 +31,13 @@ Choose a nonzero divisor.
 
 | Exception | Example cause |
 | --- | --- |
-| `ValueError` | Empty input, an unexpected token, or a missing parenthesis |
+| `ExpressionError` | Empty input, an unexpected token, or a missing parenthesis |
 | `ArithmeticError` | Division by zero or floating-point overflow during a power |
 | `RecursionError` | Deeply nested input or a very deep expression tree |
+
+Import `ExpressionError` from `pycalc` to handle syntax errors. It subclasses
+`ValueError` and exposes one-based `line` and `column` attributes plus the
+offending line as `text`. A missing operand points just past the last token.
 
 The evaluator has no time or memory budget. Large integer powers can consume
 substantial resources. Account for this before accepting untrusted input.

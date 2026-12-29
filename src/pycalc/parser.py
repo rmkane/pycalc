@@ -3,6 +3,7 @@ from collections.abc import Callable, Container
 from typing import TypeGuard
 
 from .ast import BinaryNode, LiteralNode, Node, UnaryNode
+from .errors import ParseError
 from .operators import (
     ADDITIVE_OPS,
     MULTIPLICATIVE_OPS,
@@ -29,12 +30,17 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
     if token == "(":
         node, pos = parse_expression(tokens, pos + 1)
         if peek(tokens, pos) != ")":
-            raise ValueError("Expected closing parenthesis")
+            raise ParseError("expected ')'", pos)
         return node, pos + 1
     if re.fullmatch(NUMBER_PATTERN, token):
-        value = float(token) if any(c in token for c in ".eE") else int(token)
+        try:
+            value = float(token) if any(c in token for c in ".eE") else int(token)
+        except ValueError as error:
+            raise ParseError("integer literal is too long", pos) from error
         return LiteralNode(value), pos + 1
-    raise ValueError(f"Expected number or parenthesis, got {token!r}")
+    if not token:
+        raise ParseError("expected a number or '('", pos)
+    raise ParseError(f"expected a number or '(', got {token!r}", pos)
 
 
 def parse_power(tokens: Tokens, pos: int) -> ParseResult:
@@ -78,5 +84,10 @@ def parse_expression(tokens: Tokens, pos: int) -> ParseResult:
 def parse(tokens: Tokens) -> Node:
     node, pos = parse_expression(tokens, 0)
     if pos != len(tokens):
-        raise ValueError(f"Unexpected token: {tokens[pos]!r}")
+        token = tokens[pos]
+        if token == ")":
+            raise ParseError("unmatched ')'", pos)
+        if token == "(" or re.fullmatch(NUMBER_PATTERN, token):
+            raise ParseError(f"expected an operator before {token!r}", pos)
+        raise ParseError(f"unexpected token {token!r}", pos)
     return node

@@ -31,3 +31,13 @@ def test_interrupt_and_exit(
     with patch("builtins.input", side_effect=[KeyboardInterrupt(), "6*7", end]):
         assert main(["-i"]) == 0
     assert "42\n" in capsys.readouterr().out
+
+
+def test_recover_from_syntax_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "stdin", io.StringIO("  3 +\n3 + 1\nexit\n"))
+    assert main(["-i"]) == 0
+    output = capsys.readouterr()
+    assert "column 6\n  3 +\n     ^" in output.err
+    assert "pycalc> 4\n" in output.out

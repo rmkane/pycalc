@@ -23,13 +23,14 @@ def run_repl(run_expression: Callable[[str], int]) -> int:
     print(WELCOME_MESSAGE)
     while True:
         try:
-            line = input(PROMPT).strip()
+            source = input(PROMPT)
+            line = source.strip()
             if line in EXIT_COMMANDS:
                 return 0
             if line == HELP_COMMAND:
                 print(HELP_TEXT)
             elif line:
-                run_expression(line)
+                run_expression(source)
         except EOFError:
             print()
             return 0

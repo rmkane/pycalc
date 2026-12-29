@@ -4,7 +4,7 @@ import sys
 from collections.abc import Sequence
 from typing import Final
 
-from . import calculate
+from . import ExpressionError, calculate
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
@@ -16,10 +16,19 @@ _SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(+\s]")
 def run_expression(source: str) -> int:
     try:
         print(calculate(source))
-    except (ValueError, ArithmeticError, RecursionError) as error:
+    except ExpressionError as error:
         print(f"Error: {error}", file=sys.stderr)
-        return EXIT_ERROR
-    return EXIT_SUCCESS
+        if error.text:
+            print(error.text.expandtabs(), file=sys.stderr)
+            width = len(error.text[: error.column - 1].expandtabs())
+            print(" " * width + "^", file=sys.stderr)
+    except RecursionError:
+        print("Error: expression is too deeply nested", file=sys.stderr)
+    except (ValueError, ArithmeticError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+    else:
+        return EXIT_SUCCESS
+    return EXIT_ERROR
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -52,7 +61,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.expression:
         if options.interactive:
             parser.error("--interactive cannot be combined with an expression")
-        return run_expression(" ".join(options.expression))
+        # Use the original operands so argparse padding cannot shift diagnostics.
+        operands = list(args)
+        if "--" in operands:
+            operands.remove("--")
+        return run_expression(" ".join(operands))
     if options.interactive:
         return run_repl(run_expression)
     source = "" if sys.stdin.isatty() else sys.stdin.read()

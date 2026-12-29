@@ -1,6 +1,8 @@
+import sys
+
 import pytest
 
-from pycalc import Number, calculate
+from pycalc import ExpressionError, Number, calculate
 
 
 @pytest.mark.parametrize(
@@ -25,3 +27,33 @@ def test_calculate(source: str, expected: Number) -> None:
 def test_invalid_expression(source: str) -> None:
     with pytest.raises(ValueError):
         calculate(source)
+
+
+@pytest.mark.parametrize(
+    ("source", "message", "line", "column"),
+    [
+        ("", "expected a number", 1, 1),
+        ("(2 + 3  \n", "expected ')'", 1, 7),
+        ("2 +\n  * 3", "got '*'", 2, 3),
+        ("2 ** 2 **", "expected a number", 1, 10),
+        ("2 2", "expected an operator", 1, 3),
+        ("3(4)", "expected an operator", 1, 2),
+        ("(1))", "unmatched ')'", 1, 4),
+        ("3 @ 4", "unexpected token", 1, 3),
+    ],
+)
+def test_error_location(source: str, message: str, line: int, column: int) -> None:
+    with pytest.raises(ExpressionError) as exc:
+        calculate(source)
+    assert message in str(exc.value)
+    assert (exc.value.line, exc.value.column) == (line, column)
+    assert exc.value.text == source.split("\n")[line - 1]
+
+
+def test_oversized_integer() -> None:
+    limit = sys.get_int_max_str_digits()
+    if not limit:
+        pytest.skip("Python integer digit limit disabled")
+    with pytest.raises(ExpressionError, match="integer literal is too long") as exc:
+        calculate("1 + " + "9" * (limit + 1))
+    assert exc.value.column == 5

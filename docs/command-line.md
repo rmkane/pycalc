@@ -70,3 +70,17 @@ writes the result to standard output. Errors go to standard error.
 | 2 | Invalid CLI arguments, such as combining `-i` with an expression |
 
 See [Expression syntax](expressions.md) for supported input and common mistakes.
+
+## Read a syntax error
+
+For example, `uv run pycalc '2 + * 3'` writes this diagnostic to standard error.
+
+```text
+Error: expected a number or '(', got '*' at line 1, column 5
+2 + * 3
+    ^
+```
+
+The caret marks where parsing failed. Supply the missing operand or remove
+the extra operator. For multiline input, the diagnostic shows just the
+affected line. Line and column numbers start at one.

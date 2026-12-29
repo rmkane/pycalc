@@ -11,3 +11,4 @@
 - Check the installed version with `pycalc --version` or `pycalc -V`.
   The interactive prompt displays the same version at startup.
 - Generate terminal and HTML branch coverage reports with `make coverage`.
+- Locate syntax errors by line and column, with a caret in the CLI and REPL.

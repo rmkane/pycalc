@@ -15,3 +15,11 @@ TOKEN_PATTERN: Final = re.compile(rf"{NUMBER_PATTERN}|{_OPERATOR_PATTERN}|\S")
 
 def tokenize(source: str) -> Tokens:
     return tuple(TOKEN_PATTERN.findall(source))
+
+
+def token_offset(source: str, index: int) -> int:
+    """Resolve offsets only on failure, keeping the normal token stream compact."""
+    for position, match in enumerate(TOKEN_PATTERN.finditer(source)):
+        if position == index:
+            return match.start()
+    return len(source.rstrip())

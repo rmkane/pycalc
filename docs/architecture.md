@@ -57,3 +57,12 @@ One-shot evaluation calls `run_expression` directly. For interactive input,
 the CLI passes that same function to [the REPL](../src/pycalc/repl.py).
 The REPL owns prompts, commands, and history. It continues after a failed
 calculation, while a one-shot invocation returns the failure status.
+
+## Syntax diagnostics
+
+The parser raises `ParseError` with the index of the offending token.
+On failure, `calculate` asks the tokenizer to locate that token in the original
+source. This keeps whitespace out of the syntax tree and avoids storing
+offsets for successful calculations. The public [Python API](python-api.md)
+raises `ExpressionError`. The CLI renders the source line and caret for both
+one-shot calculations and interactive sessions.

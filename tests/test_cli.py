@@ -39,7 +39,7 @@ def test_stdin(
     assert capsys.readouterr().out == "5\n"
 
 
-@pytest.mark.parametrize("source", ["1 / 0", "(2"])
+@pytest.mark.parametrize("source", ["1 / 0", "(2", ""])
 def test_error(source: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([source]) == 1
     output = capsys.readouterr()
@@ -88,3 +88,26 @@ def test_module_version(
         runpy.run_module("pycalc", run_name="__main__")
     assert exc.value.code == 0
     assert capsys.readouterr().out == f"pycalc {version('pycalc')}\n"
+
+
+@pytest.mark.parametrize("args", [["-2 + * 3"], ["--", "-2", "+", "*", "3"]])
+def test_signed_diagnostic(args: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(args) == 1
+    output = capsys.readouterr()
+    assert not output.out
+    assert output.err.endswith("line 1, column 6\n-2 + * 3\n     ^\n")
+
+
+def test_multiline_diagnostic(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "stdin", io.StringIO("1 +\n\t* 3\n"))
+    assert main([]) == 1
+    assert capsys.readouterr().err.endswith(
+        "line 2, column 2\n        * 3\n        ^\n"
+    )
+
+
+def test_deep_expression(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["+" * (sys.getrecursionlimit() + 1) + "1"]) == 1
+    assert "too deeply nested" in capsys.readouterr().err
