@@ -28,11 +28,13 @@ an existing executable hook.
 ## Check a change
 
 Run `make` to list targets. Use `make check` before committing. The pre-commit
-hook and GitHub Actions run the same target. CI also sets `UV_LOCKED=true`
-so a stale lockfile fails the build.
+hook and GitHub Actions run the same target. It checks the lockfile before
+syncing and sets `UV_LOCKED=true` for its prerequisites. If the lockfile is
+stale after an intentional dependency edit, run `uv lock` and review the diff.
 
 | Command | Purpose |
 | --- | --- |
+| `make lock-check` | Verify the committed dependency resolution without changes |
 | `make format` | Rewrite Python files with Ruff |
 | `make format-check` | Check formatting without rewriting files |
 | `make typecheck` | Run mypy in strict mode |
@@ -57,10 +59,14 @@ Keep project settings in `pyproject.toml`. Use `uv add` for runtime dependencies
 and `uv add --dev` for development tools. Commit the updated `uv.lock` with
 dependency changes. Keep `.venv`, caches, and built distributions out of Git.
 
-```sh
-uv lock --check
-uv build
-```
+Use `make upgrade` when you want to refresh all locked dependencies within
+their declared constraints. It runs `uv lock --upgrade` and syncs the local
+environment. Review `git diff -- uv.lock` and run `make check` before committing.
 
-The build produces a source archive and wheel in `dist/`. Use `make clean`
-to delete untracked build outputs and tool caches. It preserves `.venv`.
+Run `make build` to verify the lockfile and build a source archive and wheel
+in `dist/`. GitHub Actions runs the checks and build on Python 3.12 through
+3.15. Each job installs the wheel in an isolated environment outside the
+checkout and verifies that `pycalc '2^3'` prints `8`.
+
+Use `make clean` to delete untracked build outputs and tool caches.
+It preserves `.venv`.

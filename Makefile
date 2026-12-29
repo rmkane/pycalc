@@ -18,7 +18,7 @@ help: ## Show available targets
 
 ##@ Setup
 
-.PHONY: install install-hooks
+.PHONY: install install-hooks upgrade
 
 install: ## Install project dependencies
 	@printf "$(YELLOW)==>$(RESET) Installing dependencies\n"
@@ -32,6 +32,10 @@ endif
 install-hooks: ## Install the Git pre-commit hook
 	@printf "$(YELLOW)==>$(RESET) Installing Git hooks\n"
 	./scripts/install-hooks.sh
+
+upgrade: ## Upgrade locked dependencies and sync the environment
+	uv lock --upgrade
+	uv sync --locked
 
 ##@ Development
 
@@ -47,11 +51,22 @@ format: ## Format Python files with Ruff
 	@printf "$(YELLOW)==>$(RESET) Formatting Python files\n"
 	uv run ruff format .
 
+##@ Packaging
+
+.PHONY: build
+
+build: lock-check ## Build the source archive and wheel in dist/
+	uv build
+
 ##@ Checks
 
-.PHONY: check format-check typecheck lint test
+.PHONY: check lock-check format-check typecheck lint test
 
-check: format-check typecheck lint test ## Check formatting, types, lint, and tests
+check: export UV_LOCKED := true
+check: lock-check format-check typecheck lint test ## Run all project checks
+
+lock-check: ## Verify uv.lock without modifying it
+	uv lock --check
 
 format-check: install ## Check Python formatting
 	@printf "$(GREEN)==>$(RESET) Checking formatting\n"

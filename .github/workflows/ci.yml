@@ -8,12 +8,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14", "3.15"]
     env:
-      UV_LOCKED: "true"
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - name: Install project Python
-        run: uv python install
+        run: uv python install "$UV_PYTHON"
       - name: Run project checks
         run: make check
+      - name: Build distributions
+        run: make build
+      - name: Test the installed wheel outside the project
+        run: |
+          cd "$RUNNER_TEMP"
+          wheel=("$GITHUB_WORKSPACE"/dist/*.whl)
+          result=$(uv run --isolated --with "${wheel[0]}" pycalc '2^3')
+          test "$result" = 8
