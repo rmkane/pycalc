@@ -80,6 +80,12 @@ def test_version(flag: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out == f"pycalc {version('pycalc')}\n"
 
 
+def test_module_import_does_not_start_cli(capsys: pytest.CaptureFixture[str]) -> None:
+    namespace = runpy.run_module("pycalc.__main__")
+    assert namespace["main"] is main
+    assert capsys.readouterr() == ("", "")
+
+
 def test_module_version(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
