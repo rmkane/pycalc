@@ -34,7 +34,7 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 ### Use pycalc
 
 - [Command line](docs/command-line.md): evaluate, pipe, and save results
-- [Interactive prompt](docs/interactive.md): reuse answers and recall input
+- [Interactive prompt](docs/interactive.md): reuse answers and store variables
 - [Batch mode](docs/batch-mode.md): evaluate many lines at once
 - [Expression syntax](docs/expressions.md): operators, precedence, and mistakes
 - [Constants and functions](docs/math-functions.md): `pi`, `sqrt`, `hypot`, and more

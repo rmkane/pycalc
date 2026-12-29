@@ -1,5 +1,5 @@
 import re
-from collections.abc import Callable, Container
+from collections.abc import Callable, Container, Mapping
 from types import MappingProxyType
 from typing import Final, TypeGuard
 
@@ -12,12 +12,15 @@ from .operators import (
     POWER_OPS,
     UNARY_OPERATORS,
     BinaryOp,
+    Number,
 )
 from .tokenizer import NUMBER_PATTERN, Tokens
 
 type ParseResult = tuple[Node, int]
-type Parser = Callable[[Tokens, int], ParseResult]
+type Names = Mapping[str, Number]
+type Parser = Callable[[Tokens, int, Names], ParseResult]
 
+NO_NAMES: Final[Names] = MappingProxyType({})
 GROUPING_PAIRS: Final = MappingProxyType({"(": ")", "[": "]", "{": "}"})
 
 
@@ -30,7 +33,7 @@ def peek(tokens: Tokens, pos: int) -> str:
 
 
 def parse_arguments(
-    tokens: Tokens, pos: int, name: str
+    tokens: Tokens, pos: int, names: Names, name: str
 ) -> tuple[tuple[Node, ...], int]:
     """Read exactly the arguments that name takes, starting at its bracket."""
     arity = FUNCTIONS[name].arity
@@ -44,35 +47,37 @@ def parse_arguments(
             raise ParseError(f"expected ',' after {name} argument", pos)
         if peek(tokens, pos + 1) in (")", ","):
             raise ParseError(f"{name} requires {expected}", pos + 1)
-        argument, pos = parse_expression(tokens, pos + 1)
+        argument, pos = parse_expression(tokens, pos + 1, names)
         arguments.append(argument)
     if peek(tokens, pos) == ",":
         raise ParseError(f"{name} takes only {expected}", pos)
     return tuple(arguments), pos
 
 
-def parse_call(tokens: Tokens, pos: int) -> ParseResult:
+def parse_call(tokens: Tokens, pos: int, names: Names) -> ParseResult:
     name = tokens[pos]
     if peek(tokens, pos + 1) != "(":
         raise ParseError(f"expected '(' after {name}", pos + 1)
-    arguments, end = parse_arguments(tokens, pos + 1, name)
+    arguments, end = parse_arguments(tokens, pos + 1, names, name)
     if peek(tokens, end) != ")":
         raise ParseError(f"expected ')' after {name} argument", end)
     return CallNode(name, arguments), end + 1
 
 
-def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
+def parse_primary(tokens: Tokens, pos: int, names: Names) -> ParseResult:
     token = peek(tokens, pos)
     if token in FUNCTIONS:
-        return parse_call(tokens, pos)
+        return parse_call(tokens, pos, names)
     name = CONSTANT_ALIASES.get(token, token)
     if name in CONSTANTS or name == "ans":
         return NameNode(name), pos + 1
+    if token in names:
+        return LiteralNode(names[token]), pos + 1
     if token.isidentifier():
         raise ParseError(f"unknown name {token!r}", pos)
     if token in GROUPING_PAIRS:
         expected = GROUPING_PAIRS[token]
-        node, pos = parse_expression(tokens, pos + 1)
+        node, pos = parse_expression(tokens, pos + 1, names)
         actual = peek(tokens, pos)
         if actual != expected:
             detail = f" but got {actual!r}" if actual else ""
@@ -88,46 +93,48 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
     raise ParseError(f"expected a number or opening bracket{detail}", pos)
 
 
-def parse_power(tokens: Tokens, pos: int) -> ParseResult:
-    left, pos = parse_primary(tokens, pos)
+def parse_power(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+    left, pos = parse_primary(tokens, pos, names)
     op = peek(tokens, pos)
     if is_operator(op, POWER_OPS):
-        right, pos = parse_unary(tokens, pos + 1)
+        right, pos = parse_unary(tokens, pos + 1, names)
         return BinaryNode(op, left, right), pos
     return left, pos
 
 
-def parse_unary(tokens: Tokens, pos: int) -> ParseResult:
+def parse_unary(tokens: Tokens, pos: int, names: Names) -> ParseResult:
     op = peek(tokens, pos)
     if is_operator(op, UNARY_OPERATORS):
-        operand, pos = parse_unary(tokens, pos + 1)
+        operand, pos = parse_unary(tokens, pos + 1, names)
         return UnaryNode(op, operand), pos
-    return parse_power(tokens, pos)
+    return parse_power(tokens, pos, names)
 
 
 def parse_chain(
     tokens: Tokens,
     pos: int,
+    names: Names,
     operand: Parser,
     operators: tuple[BinaryOp, ...],
 ) -> ParseResult:
-    left, pos = operand(tokens, pos)
+    left, pos = operand(tokens, pos, names)
     while is_operator(op := peek(tokens, pos), operators):
-        right, pos = operand(tokens, pos + 1)
+        right, pos = operand(tokens, pos + 1, names)
         left = BinaryNode(op, left, right)
     return left, pos
 
 
-def parse_term(tokens: Tokens, pos: int) -> ParseResult:
-    return parse_chain(tokens, pos, parse_unary, MULTIPLICATIVE_OPS)
+def parse_term(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+    return parse_chain(tokens, pos, names, parse_unary, MULTIPLICATIVE_OPS)
 
 
-def parse_expression(tokens: Tokens, pos: int) -> ParseResult:
-    return parse_chain(tokens, pos, parse_term, ADDITIVE_OPS)
+def parse_expression(tokens: Tokens, pos: int, names: Names) -> ParseResult:
+    return parse_chain(tokens, pos, names, parse_term, ADDITIVE_OPS)
 
 
-def parse(tokens: Tokens) -> Node:
-    node, pos = parse_expression(tokens, 0)
+def parse(tokens: Tokens, names: Names = NO_NAMES) -> Node:
+    """Build a syntax tree, replacing each caller-supplied name with its value."""
+    node, pos = parse_expression(tokens, 0, names)
     if pos != len(tokens):
         token = tokens[pos]
         if token in GROUPING_PAIRS.values():

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Store values at the interactive prompt with `r = 5`. List variables with
+  `vars` and clear them with `reset`.
+
 ## 0.1.0 - 2026-12-29
 
 ### Added
