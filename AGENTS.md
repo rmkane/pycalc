@@ -33,6 +33,8 @@
   and a Documentation section that serves as the table of contents.
 - Link every `docs/*.md` article from the README using a relative Markdown link.
   Update the index whenever an article is added, renamed, or removed.
+- Group README links by reader and describe each article in a few words. Split
+  an article when it covers more than one task.
 - Write focused, wiki-style articles at `docs/<article-slug>.md` and keep
   `docs/architecture.md` current.
 - When readers need more context, link directly to the relevant article or

@@ -94,5 +94,4 @@ git switch develop
 
 The wheel (`.whl`) installs without a build step on any operating system. The
 source archive (`.tar.gz`) is built when someone installs it. See
-[Additional checks](development.md#additional-checks) for what `make dist-check`
-verifies.
+[Build and audit](development.md#build-and-audit) for the related commands.

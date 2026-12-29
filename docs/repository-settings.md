@@ -1,7 +1,7 @@
 # Repository settings
 
 These GitHub settings live outside the code, so record changes to them here.
-They support the [branch workflow](development.md#branches-and-pull-requests)
+They support the [branch workflow](pull-requests.md)
 and the [release steps](releasing.md).
 
 ## Branches

@@ -1,0 +1,51 @@
+# Branches and pull requests
+
+`develop` is the default branch and accepts changes only through pull requests.
+`main` holds released code. Releases are [prepared and tagged](releasing.md) there.
+Both keep a linear history without merge commits.
+
+## Open a pull request
+
+```sh
+git switch develop
+git pull --ff-only
+git switch -c feat/short-description
+# edit, check, and commit
+git push -u origin feat/short-description
+gh pr create --base develop
+```
+
+Run [`make check`](development.md#check-a-change) before committing. Add
+user-facing changes to the Unreleased section of the
+[changelog](../CHANGELOG.md).
+
+## Keep it up to date
+
+A pull request must pass CI and be up to date with `develop`. If `develop` has
+moved on, rebase the branch and push it again.
+
+```sh
+git fetch origin
+git rebase origin/develop
+git push --force-with-lease
+```
+
+## Merge it
+
+Merge with **Rebase and merge**, the only method allowed. Commits are not
+squashed. Each one lands on `develop` separately, so tidy them before merging.
+They get new hashes, so delete the branch and start the next one from an updated
+`develop`.
+
+```sh
+git switch develop
+git pull --ff-only
+git branch -D feat/short-description
+```
+
+See [Repository settings](repository-settings.md) for the rules GitHub enforces.
+
+## Dependency updates
+
+Dependabot checks uv dependencies and GitHub Actions weekly. Its pull requests
+target `develop` and follow the same rules.
