@@ -14,3 +14,4 @@
 - Locate syntax errors by line and column, with a caret in the CLI and REPL.
 - Mix matching parentheses, square brackets, and braces in expressions.
 - Use `//` for floor division and `%` for modulo with real operands.
+- Inspect the expression tree without evaluating it using `--ast` or `parse_source`.

@@ -130,3 +130,40 @@ def test_mismatched_brackets(capsys: pytest.CaptureFixture[str]) -> None:
 def test_signed_group(source: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([source]) == 0
     assert capsys.readouterr().out == "-4\n"
+
+
+def test_ast_precedence(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--ast", "2", "+", "3 * 4"]) == 0
+    assert capsys.readouterr().out == (
+        'BinaryNode("+")\n'
+        "├── LiteralNode(2)\n"
+        '└── BinaryNode("*")\n'
+        "    ├── LiteralNode(3)\n"
+        "    └── LiteralNode(4)\n"
+    )
+
+
+def test_ast_skips_evaluation(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--ast", "-[1+2]/0"]) == 0
+    assert capsys.readouterr().out == (
+        'BinaryNode("/")\n'
+        '├── UnaryNode("-")\n'
+        '│   └── BinaryNode("+")\n'
+        "│       ├── LiteralNode(1)\n"
+        "│       └── LiteralNode(2)\n"
+        "└── LiteralNode(0)\n"
+    )
+
+
+def test_ast_diagnostic(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--ast", "  -2 + *"]) == 1
+    assert "column 8" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("args", [["--ast"], ["--ast", "-i"]])
+def test_ast_from_stream(
+    args: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "stdin", io.StringIO("3.5\n"))
+    assert main(args) == 0
+    assert "LiteralNode(3.5)" in capsys.readouterr().out

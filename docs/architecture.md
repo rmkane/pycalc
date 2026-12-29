@@ -5,7 +5,7 @@ The public [Python API](python-api.md) connects three functions in
 
 ```python
 def calculate(source: str) -> Number:
-    return evaluate(parse(tokenize(source)))
+    return evaluate(parse_source(source))
 ```
 
 ## Trace an expression

@@ -84,3 +84,24 @@ Error: expected a number or opening bracket, got '*' at line 1, column 5
 The caret marks where parsing failed. Supply the missing operand or remove
 the extra operator. For multiline input, the diagnostic shows just the
 affected line. Line and column numbers start at one.
+
+## Inspect the syntax tree
+
+Pass `--ast` to see how pycalc groups an expression before evaluation.
+
+```text
+$ uv run pycalc --ast '2 + 3 * 4'
+BinaryNode("+")
+├── LiteralNode(2)
+└── BinaryNode("*")
+    ├── LiteralNode(3)
+    └── LiteralNode(4)
+```
+
+The two children of a binary operator are its left and right operands.
+Brackets affect the tree shape without adding nodes. Syntax errors still
+produce diagnostics, but `1 / 0` prints a tree because no arithmetic runs.
+
+Pipe an expression to `uv run pycalc --ast` or use `uv run pycalc -i --ast`
+to inspect each expression at the prompt. See [Architecture](architecture.md)
+for how the evaluator walks the tree.

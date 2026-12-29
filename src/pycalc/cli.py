@@ -2,9 +2,11 @@ import argparse
 import re
 import sys
 from collections.abc import Sequence
+from functools import partial
 from typing import Final
 
-from . import ExpressionError, calculate
+from . import ExpressionError, calculate, parse_source
+from .ast import format_tree
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
@@ -13,9 +15,12 @@ EXIT_ERROR: Final = 1
 _SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(\[{+\s]")
 
 
-def run_expression(source: str) -> int:
+def run_expression(source: str, *, show_ast: bool = False) -> int:
     try:
-        print(calculate(source))
+        result = (
+            format_tree(parse_source(source)) if show_ast else str(calculate(source))
+        )
+        print(result)
     except ExpressionError as error:
         print(f"Error: {error}", file=sys.stderr)
         if error.text:
@@ -40,10 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-V", "--version", action="version", version=VERSION_LABEL)
     parser.add_argument(
+        "--ast", action="store_true", help="print the syntax tree without evaluating"
+    )
+    parser.add_argument(
         "-i", "--interactive", action="store_true", help="start an interactive session"
     )
     parser.add_argument(
-        "expression", nargs="*", help="expression to evaluate (or pipe one to stdin)"
+        "expression", nargs="*", help="expression to evaluate or pipe to stdin"
     )
     return parser
 
@@ -51,26 +59,27 @@ def build_parser() -> argparse.ArgumentParser:
 def normalize_args(args: Sequence[str]) -> list[str]:
     # Whitespace is ignored by the tokenizer and protects signed operands
     # from argparse option handling, including in split expressions.
-    return [" " + arg if _SIGNED_OPERAND.match(arg) else arg for arg in args]
+    return [
+        " " + arg if (arg.startswith(" ") or _SIGNED_OPERAND.match(arg)) else arg
+        for arg in args
+    ]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = sys.argv[1:] if argv is None else argv
     options = parser.parse_args(normalize_args(args))
-    if options.expression:
-        if options.interactive:
-            parser.error("--interactive cannot be combined with an expression")
-        # Use the original operands so argparse padding cannot shift diagnostics.
-        operands = list(args)
-        if "--" in operands:
-            operands.remove("--")
-        return run_expression(" ".join(operands))
+    run = partial(run_expression, show_ast=options.ast)
     if options.interactive:
-        return run_repl(run_expression)
-    source = "" if sys.stdin.isatty() else sys.stdin.read()
+        if options.expression:
+            parser.error("--interactive cannot be combined with an expression")
+        return run_repl(run)
+    if options.expression:
+        # Undo normalization after argparse has removed flags and the -- marker.
+        return run(" ".join(arg.removeprefix(" ") for arg in options.expression))
+    source = sys.stdin.read() if not sys.stdin.isatty() else ""
     if not source.strip():
         parser.error(
             "provide an expression like '3*2', pipe one in, or use -i for the REPL"
         )
-    return run_expression(source)
+    return run(source)

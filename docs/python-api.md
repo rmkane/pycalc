@@ -45,3 +45,18 @@ substantial resources. Account for this before accepting untrusted input.
 
 See [Expression syntax](expressions.md) for the supported grammar and
 [Architecture](architecture.md) for the stages behind `calculate`.
+
+## Inspect an expression
+
+Use `parse_source` to get the root node without evaluating the expression.
+The [CLI tree view](command-line.md#inspect-the-syntax-tree) uses the same
+formatter.
+
+```pycon
+>>> from pycalc import parse_source
+>>> from pycalc.ast import format_tree
+>>> print(format_tree(parse_source("1 / 0")))
+BinaryNode("/")
+├── LiteralNode(1)
+└── LiteralNode(0)
+```
