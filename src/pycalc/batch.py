@@ -1,3 +1,5 @@
+"""Batch mode, which evaluates each input line independently."""
+
 import json
 import sys
 from collections.abc import Iterator
@@ -31,6 +33,11 @@ def _record(line: int, result: Number) -> str:
 
 
 def run_lines(stream: TextIO, output: Path | None, *, jsonl: bool) -> ExitCode:
+    """Evaluate each nonblank line and report failures without stopping.
+
+    Returns an error status if any line failed. A plain batch with failures leaves
+    an existing output file unchanged, while JSON Lines records every failure.
+    """
     status = ExitCode.SUCCESS
 
     def records() -> Iterator[str]:

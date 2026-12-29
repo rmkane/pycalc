@@ -1,3 +1,5 @@
+"""Number formatting and safe writing to standard output or files."""
+
 import errno
 import stat
 import sys
@@ -10,6 +12,7 @@ from .operators import Number
 
 
 def format_number(value: Number) -> str:
+    """Return the text of a number, or raise ValueError if it has too many digits."""
     try:
         return str(value)
     except ValueError as error:
@@ -18,6 +21,11 @@ def format_number(value: Number) -> str:
 
 
 def write_lines(lines: Iterable[str], destination: Path | None) -> None:
+    """Write each line to standard output, or replace a file once all succeed.
+
+    Lines are consumed lazily, so standard output shows each one immediately. If
+    producing a line fails, an existing destination file keeps its contents.
+    """
     if destination is None:
         for result in lines:
             try:
