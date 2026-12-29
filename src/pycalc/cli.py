@@ -1,4 +1,5 @@
 import argparse
+import os
 import re
 import sys
 from collections.abc import Sequence
@@ -8,19 +9,15 @@ from typing import Final
 
 from . import ExpressionError, calculate, parse_source
 from .formatters import FORMATTERS, format_ast
+from .limits import MAX_SOURCE_CHARS
+from .output import write_output
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
 EXIT_SUCCESS: Final = 0
 EXIT_ERROR: Final = 1
+EXIT_INTERRUPTED: Final = 130
 _SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(\[{+\s]")
-
-
-def write_output(result: str, destination: Path | None) -> None:
-    if destination is None:
-        print(result)
-        return
-    destination.write_text(result + "\n", encoding="utf-8")
 
 
 def run_expression(
@@ -41,7 +38,7 @@ def run_expression(
             print(" " * width + "^", file=sys.stderr)
     except RecursionError:
         print("Error: expression is too deeply nested", file=sys.stderr)
-    except (ValueError, ArithmeticError, OSError) as error:
+    except (ValueError, ArithmeticError) as error:
         print(f"Error: {error}", file=sys.stderr)
     else:
         return EXIT_SUCCESS
@@ -93,7 +90,7 @@ def normalize_args(args: Sequence[str]) -> list[str]:
     ]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _dispatch(argv: Sequence[str] | None) -> int:
     parser = build_parser()
     args = sys.argv[1:] if argv is None else argv
     options = parser.parse_args(normalize_args(args))
@@ -111,9 +108,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.expression and options.expression != ["-"]:
         # Undo normalization after argparse has removed flags and the -- marker.
         return run(" ".join(arg.removeprefix(" ") for arg in options.expression))
-    source = sys.stdin.read() if options.expression or not sys.stdin.isatty() else ""
+    source = ""
+    if options.expression or not sys.stdin.isatty():
+        source = sys.stdin.read(MAX_SOURCE_CHARS + 1)
     if not source.strip():
         parser.error(
             "provide an expression like '3*2', pipe one in, or use -i for the REPL"
         )
     return run(source)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    try:
+        return _dispatch(argv)
+    except KeyboardInterrupt:
+        return EXIT_INTERRUPTED
+    except BrokenPipeError:
+        # Prevent a second flush to the closed pipe during interpreter shutdown.
+        with open(os.devnull, "w") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        return EXIT_ERROR
+    except OSError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return EXIT_ERROR

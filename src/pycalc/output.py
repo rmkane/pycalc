@@ -1,0 +1,33 @@
+import stat
+from contextlib import ExitStack
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+
+def write_output(result: str, destination: Path | None) -> None:
+    if destination is None:
+        print(result, flush=True)
+        return
+
+    try:
+        mode = destination.lstat().st_mode
+    except FileNotFoundError:
+        mode = None
+    if mode is not None and not stat.S_ISREG(mode):
+        raise OSError(f"expected a regular file: {destination}")
+
+    # Use a sibling so the final rename stays on one filesystem.
+    with ExitStack() as cleanup:
+        with NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=destination.parent,
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            cleanup.callback(temporary.unlink, missing_ok=True)
+            stream.write(result + "\n")
+        if mode is not None:
+            temporary.chmod(mode & 0o777)
+        temporary.replace(destination)

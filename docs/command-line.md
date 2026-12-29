@@ -74,8 +74,10 @@ echo '2 + 3' | uv run pycalc - -o -
 
 File output uses UTF-8 with a final newline. A successful calculation or
 render replaces the file contents. A syntax, calculation, or formatting
-error leaves the file untouched. The parent directory must already exist.
-Interactive sessions reject file destinations.
+error leaves the file untouched. The CLI writes a temporary file in the same
+directory and replaces the destination only after closing it successfully.
+Use a regular file in an existing directory. Symlinks and special files are
+rejected. Interactive sessions reject file destinations.
 
 ## Use pycalc in a script
 
@@ -87,6 +89,11 @@ writes the result to standard output by default. Errors go to standard error.
 | 0 | Success, help displayed, or a session closed normally |
 | 1 | Calculation, formatting, or output failed |
 | 2 | Invalid CLI arguments, such as combining `-i` with an expression |
+| 130 | Ctrl+C interrupted a one-shot invocation |
+
+A closed downstream pipe exits with status 1 without a traceback. Input is
+limited to 65,536 characters per expression, including whitespace. See
+[Resource limits](python-api.md#resource-limits) for numeric limits.
 
 See [Expression syntax](expressions.md) for supported input and common mistakes.
 
