@@ -32,10 +32,17 @@ git push --force-with-lease
 
 ## Merge it
 
-Merge with **Rebase and merge**, the only method allowed. Commits are not
-squashed. Each one lands on `develop` separately, so tidy them before merging.
-They get new hashes, so delete the branch and start the next one from an updated
-`develop`.
+Merge with **Squash and merge**, the only method allowed. The whole pull request
+becomes one commit on `develop`, so open separate pull requests for unrelated
+changes.
+
+The title becomes the commit subject and the description becomes its body. Write
+both as a Conventional Commit, such as `feat(repl): add variables`, and wrap the
+description at 72 characters. GitHub appends the pull request number to the
+subject. Remove any `Co-authored-by` lines it adds before confirming.
+
+The squashed commit is new, so delete the branch and start the next one from an
+updated `develop`.
 
 ```sh
 git switch develop

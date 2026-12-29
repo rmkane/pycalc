@@ -27,7 +27,7 @@ not move the protection.
 | Block force pushes | Yes | Yes |
 | Require linear history | Yes | Yes |
 | Require a pull request | Yes, with no approvals | No |
-| Allowed merge method | Rebase | Not applicable |
+| Allowed merge method | Squash | Not applicable |
 | Require status checks | Yes | No |
 | Require branches to be up to date | Yes | No |
 | Bypass list | Repository admin | Empty |
@@ -35,12 +35,18 @@ not move the protection.
 ### Release bypass
 
 A release commit is made on `main` and must reach `develop` unchanged. A pull
-request cannot do that, because GitHub gives rebased commits new hashes and the
-branches would diverge. The admin bypass on `develop` allows the direct push in
+request cannot do that, because squashing creates a new commit and the branches
+would diverge. The admin bypass on `develop` allows the direct push in
 the [release steps](releasing.md#prepare-the-version).
 
 Use the bypass only for that push. It skips every rule on `develop`, so a
 mistaken direct push or force push would also succeed.
+
+## Squash message
+
+Under **Settings > General > Pull Requests**, the default squash message is
+**Pull request title and description**. The `develop` ruleset blocks the other
+merge methods, even where this page allows them.
 
 ## Required checks
 
@@ -62,10 +68,11 @@ that never runs blocks every pull request. The `coverage-badge` and
 
 ## Inspect the settings
 
-With the [GitHub CLI](https://cli.github.com/), list the rules in effect on a
-branch.
+With the [GitHub CLI](https://cli.github.com/), list the rules in effect on
+each branch and the squash message settings.
 
 ```sh
 gh api repos/rmkane/pycalc/rules/branches/develop
 gh api repos/rmkane/pycalc/rules/branches/main
+gh api repos/rmkane/pycalc --jq '.squash_merge_commit_title, .squash_merge_commit_message'
 ```

@@ -48,6 +48,8 @@
 - Branch from `develop` and open pull requests into it. Commit directly to `main`
   only to prepare a release, following `docs/releasing.md`.
 - Rebase on `develop` instead of merging it. Keep history linear.
+- Pull requests are squashed. Write the title and description as a commit message
+  that follows the rules below.
 - Update `docs/repository-settings.md` when CI job names or GitHub rules change.
 - Commit only when asked; keep commits small and focused.
 - Use Conventional Commits (`type(scope): description`), with lowercase,
