@@ -1,6 +1,8 @@
 # pycalc
 
 [![CI][ci]][ci-workflow]
+[![Python 3.12+][python-badge]](pyproject.toml)
+[![License: GPL v3 only][license-badge]](LICENSE)
 
 Evaluate arithmetic expressions in your terminal, in an interactive session,
 or from Python. Requires Python 3.12 or later and uses only the standard
@@ -33,3 +35,5 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 
   [ci]: https://github.com/rmkane/pycalc/actions/workflows/ci.yml/badge.svg?branch=main
   [ci-workflow]: https://github.com/rmkane/pycalc/actions/workflows/ci.yml
+  [python-badge]: https://img.shields.io/badge/python-3.12%2B-3776AB
+  [license-badge]: https://img.shields.io/badge/license-GPLv3%20only-blue
