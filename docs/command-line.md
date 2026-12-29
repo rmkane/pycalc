@@ -1,0 +1,65 @@
+# Command line and interactive sessions
+
+## Evaluate one expression
+
+Run commands from the project root. Quote the expression so the shell passes
+parentheses and multiplication signs through to pycalc.
+
+```sh
+uv run pycalc '2 * (3 + 4)'   # 14
+uv run pycalc '-2^2'          # -4
+make calc EXPR='(2 + 3) * 4'  # 20
+```
+
+Use `uv run pycalc --help` to list options. The equivalent module entry point
+is `uv run python -m pycalc`. To use the shorter `pycalc` command, see
+[Environment setup](development.md#environment-setup).
+
+## Work at the prompt
+
+Run `make run` or `uv run pycalc` in a terminal. Each line is independent.
+After a calculation error, you can correct the expression and continue.
+
+```text
+pycalc> 10 / 0
+Error: division by zero
+pycalc> 10 / 2
+5.0
+pycalc> exit
+```
+
+| Input | Action |
+| --- | --- |
+| `help` | Show operators and an example |
+| Up or Down | Recall session history when Python provides `readline` |
+| Ctrl+C | Cancel the current input |
+| `exit`, `quit`, or Ctrl+D at an empty prompt | End the session |
+
+## Pipe input
+
+With no arguments and redirected input, pycalc reads **one expression**
+through the end of the stream. A newline acts like a space.
+
+```sh
+printf '2 +\n3\n' | uv run pycalc  # 5
+```
+
+For a separate calculation on each line, use `-i` or `--interactive`.
+This also prints the welcome message and prompts.
+
+```sh
+printf '2 + 3\n4 * 5\n' | uv run pycalc -i
+```
+
+## Use pycalc in a script
+
+For machine-readable output, use one-shot mode. A successful calculation
+writes the result to standard output. Errors go to standard error.
+
+| Exit status | Meaning |
+| --- | --- |
+| 0 | Success, help displayed, or a session closed normally |
+| 1 | A one-shot calculation failed, such as division by zero |
+| 2 | Invalid CLI arguments, such as combining `-i` with an expression |
+
+See [Expression syntax](expressions.md) for supported input and common mistakes.

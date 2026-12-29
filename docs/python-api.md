@@ -1,0 +1,42 @@
+# Python API
+
+Use `calculate(source: str) -> Number` to evaluate a single expression.
+The function returns a value without printing or reading from the terminal.
+The public type alias `Number` represents `int | float | complex`.
+
+From the repository root, start Python with `uv run python`.
+
+```pycon
+>>> from pycalc import calculate
+>>> calculate("2 * (3 + 4)")
+14
+>>> calculate("2^-3")
+0.125
+>>> calculate("1.5e2 / 3")
+50.0
+```
+
+## Handle errors
+
+Callers decide how to report failures. Catch the exceptions relevant to
+your application.
+
+```pycon
+>>> try:
+...     calculate("10 / 0")
+... except ZeroDivisionError:
+...     print("Choose a nonzero divisor.")
+Choose a nonzero divisor.
+```
+
+| Exception | Example cause |
+| --- | --- |
+| `ValueError` | Empty input, an unexpected token, or a missing parenthesis |
+| `ArithmeticError` | Division by zero or floating-point overflow during a power |
+| `RecursionError` | Deeply nested input or a very deep expression tree |
+
+The evaluator has no time or memory budget. Large integer powers can consume
+substantial resources. Account for this before accepting untrusted input.
+
+See [Expression syntax](expressions.md) for the supported grammar and
+[Architecture](architecture.md) for the stages behind `calculate`.

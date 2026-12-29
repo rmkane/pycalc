@@ -1,0 +1,66 @@
+# Development and testing
+
+## Environment setup
+
+Use Git, Make, and [uv](https://docs.astral.sh/uv/) from the repository root.
+The project supports Python 3.12 and later. The local `.python-version` selects
+3.12 for development.
+
+```sh
+make install
+make install-hooks  # optional
+```
+
+`make install` runs `uv sync` to install the project and development tools
+into `.venv`. Use `uv run pycalc` directly, or activate the environment in
+a Bash or Zsh session to put the command on your shell's path.
+
+```sh
+source .venv/bin/activate
+pycalc '2^8'
+deactivate
+```
+
+The optional hook installer sets this repository's `core.hooksPath` to
+`.githooks`. It refuses to replace another configured hooks directory or
+an existing executable hook.
+
+## Check a change
+
+Run `make` to list targets. Use `make check` before committing. The pre-commit
+hook and GitHub Actions run the same target. CI also sets `UV_LOCKED=true`
+so a stale lockfile fails the build.
+
+| Command | Purpose |
+| --- | --- |
+| `make format` | Rewrite Python files with Ruff |
+| `make format-check` | Check formatting without rewriting files |
+| `make typecheck` | Run mypy in strict mode |
+| `make lint` | Run Ruff checks |
+| `make test` | Run the pytest suite |
+
+For a focused change, start with the corresponding test module.
+
+```sh
+uv run pytest tests/test_parser.py
+uv run pytest tests/test_cli.py tests/test_repl.py
+make check
+```
+
+For example, when changing precedence, assert the tree shape in
+`tests/test_parser.py` and the numerical result in `tests/test_calculator.py`.
+See [Architecture](architecture.md) for how the stages fit together.
+
+## Dependencies and packaging
+
+Keep project settings in `pyproject.toml`. Use `uv add` for runtime dependencies
+and `uv add --dev` for development tools. Commit the updated `uv.lock` with
+dependency changes. Keep `.venv`, caches, and built distributions out of Git.
+
+```sh
+uv lock --check
+uv build
+```
+
+The build produces a source archive and wheel in `dist/`. Use `make clean`
+to delete untracked build outputs and tool caches. It preserves `.venv`.

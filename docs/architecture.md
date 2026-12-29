@@ -1,29 +1,59 @@
 # Architecture
 
-The console command and `python -m pycalc` both call `cli.main`. It uses
-`argparse` to select a mode. An expression on the command line runs once.
-Without an expression, a terminal starts the REPL and redirected input is
-read as one expression. Use `-i` or `--interactive` without an expression to
-force a session.
+The public [Python API](python-api.md) connects three functions in
+[`src/pycalc/__init__.py`](../src/pycalc/__init__.py).
 
-`repl.py` handles prompts, blank lines, `help`, `exit`, and `quit`. Ctrl+C
-cancels the current input and Ctrl+D exits. Where available, `readline`
-enables arrow-key history for the session. Both modes use
-`cli.run_expression`. Errors go to standard error and return status 1 in
-one-shot mode. In a session, the prompt returns after an error.
+```python
+def calculate(source: str) -> Number:
+    return evaluate(parse(tokenize(source)))
+```
 
-Python callers can use `from pycalc import calculate`. The function in
-`__init__.py` connects three stages.
+## Trace an expression
 
-1. `tokenizer.py` splits text into numbers, operators, and parentheses.
-2. `parser.py` uses recursive descent to build the immutable syntax tree
-   defined in `ast.py`. Powers associate to the right and bind more tightly
-   than a leading sign, so `-2^2` evaluates to `-4`.
-3. `evaluator.py` walks the tree and applies Python arithmetic operators.
-   Both `^` and `**` mean exponentiation.
+For `2 + 3 * 4`, [the tokenizer](../src/pycalc/tokenizer.py) produces
+`("2", "+", "3", "*", "4")`. It matches longer operators first so `**`
+stays together. It preserves unexpected characters for the parser to reject.
 
-`operators.py` defines the operator types, precedence groups, and read-only
-function mappings shared by the tokenizer, parser, and evaluator.
+[The parser](../src/pycalc/parser.py) builds this abstract syntax tree (AST).
 
-Run `make check` for formatting, type checks, lint, and tests. CI and the
-optional pre-commit hook run the same target.
+```text
+BinaryNode("+")
+├── LiteralNode(2)
+└── BinaryNode("*")
+    ├── LiteralNode(3)
+    └── LiteralNode(4)
+```
+
+[The evaluator](../src/pycalc/evaluator.py) evaluates the two children of
+each binary node before applying its operator. Multiplication produces
+`12`, then addition produces `14`. Parentheses change the tree shape without
+requiring a separate node type.
+
+## Parsing and precedence
+
+Each recursive descent helper takes a token tuple and a position. It returns
+a node and the position of the next unread token. The top-level `parse`
+rejects leftover tokens so an input like `2 3` cannot silently produce `2`.
+
+- `parse_expression` and `parse_term` use `parse_chain` to fold sums and
+  products from left to right.
+- `parse_unary` handles leading signs. `parse_power` parses its right operand
+  through `parse_unary`, allowing signed exponents and right-associative powers.
+- `parse_primary` reads a number or recurses into a parenthesized expression.
+
+[`ast.py`](../src/pycalc/ast.py) defines frozen, slotted nodes.
+[`operators.py`](../src/pycalc/operators.py) holds numeric and operator types,
+precedence groups, and read-only mappings to Python arithmetic functions.
+See [Expression syntax](expressions.md) for examples of each precedence rule.
+
+## Entry points and I/O
+
+The `pycalc` script declared in [pyproject.toml](../pyproject.toml) and
+[`python -m pycalc`](../src/pycalc/__main__.py) both call
+[`cli.main`](../src/pycalc/cli.py). It parses arguments and selects a
+[command-line mode](command-line.md).
+
+One-shot evaluation calls `run_expression` directly. For interactive input,
+the CLI passes that same function to [the REPL](../src/pycalc/repl.py).
+The REPL owns prompts, commands, and history. It continues after a failed
+calculation, while a one-shot invocation returns the failure status.

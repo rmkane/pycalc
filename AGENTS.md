@@ -9,10 +9,20 @@
 - Keep functions small, focused, and preferably pure; annotate their signatures.
 - Use 88-character lines and prefer the standard library over new dependencies.
 - Use pytest for normal behavior, edge cases, and bug regression tests.
-- Keep `README.md` short: title, description, getting started, and a table of
-  contents linking to documentation.
-- Organize docs as wiki-style Markdown articles at `docs/<article-slug>.md`,
-  including an architecture article and others as relevant.
+
+## Documentation
+
+- Keep `README.md` short with a title, description, getting started guide,
+  and a Documentation section that serves as the table of contents.
+- Link every `docs/*.md` article from the README using a relative Markdown link.
+  Update the index whenever an article is added, renamed, or removed.
+- Write focused, wiki-style articles at `docs/<article-slug>.md` and keep
+  `docs/architecture.md` current.
+- When readers need more context, link directly to the relevant article or
+  section using a relative Markdown link. Use descriptive link text and keep
+  detailed explanations in one place.
+- Update affected articles alongside code changes. Verify local links and
+  run relevant examples before finishing.
 
 ## Git
 
