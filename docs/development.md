@@ -83,3 +83,17 @@ Use `make test` for a quicker run without coverage instrumentation.
 The project version lives in `pyproject.toml`. Run `make version` to display
 the installed version shared by the CLI and REPL. Use `uv version --short` to
 read the project version directly.
+
+Record user-facing changes under Unreleased in the [changelog](../CHANGELOG.md).
+When preparing a release, choose a patch bump for fixes, a minor bump for
+compatible features, or a major bump for breaking changes.
+
+```sh
+uv version --bump patch --dry-run
+```
+
+Review the proposed version, then omit `--dry-run` to apply it. Replace
+`patch` with `minor` or `major` as appropriate. Move the unreleased entries
+under a dated version heading and leave an empty Unreleased section above it.
+Run `make check` and `make build`, then include the updated `pyproject.toml`,
+`uv.lock`, and changelog in the release commit.
