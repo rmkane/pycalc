@@ -60,3 +60,12 @@ BinaryNode("/")
 ├── LiteralNode(1)
 └── LiteralNode(0)
 ```
+
+Use `format_ast` to select any [output format](command-line.md#choose-an-output-format).
+It returns a string and defaults to `tree`.
+
+```pycon
+>>> from pycalc.formatters import format_ast
+>>> format_ast(parse_source("2 + 3 * 4"), "sexpr")
+'(+ 2 (* 3 4))'
+```

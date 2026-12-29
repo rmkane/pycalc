@@ -15,3 +15,4 @@
 - Mix matching parentheses, square brackets, and braces in expressions.
 - Use `//` for floor division and `%` for modulo with real operands.
 - Inspect the expression tree without evaluating it using `--ast` or `parse_source`.
+- Export ASTs as JSON, YAML, XML, Graphviz DOT, Mermaid, or S-expressions.

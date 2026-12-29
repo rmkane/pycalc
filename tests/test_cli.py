@@ -167,3 +167,15 @@ def test_ast_from_stream(
     monkeypatch.setattr(sys, "stdin", io.StringIO("3.5\n"))
     assert main(args) == 0
     assert "LiteralNode(3.5)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("args", [["--format", "json"], ["--ast", "-f", "invalid"]])
+def test_invalid_format_usage(args: list[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(args)
+    assert exc.value.code == 2
+
+
+def test_ast_format_flag(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--ast", "--format", "sexpr", "-2/0"]) == 0
+    assert capsys.readouterr().out == "(/ (- 2) 0)\n"

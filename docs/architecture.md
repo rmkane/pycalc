@@ -66,3 +66,11 @@ source. This keeps whitespace out of the syntax tree and avoids storing
 offsets for successful calculations. The public [Python API](python-api.md)
 raises `ExpressionError`. The CLI renders the source line and caret for both
 one-shot calculations and interactive sessions.
+
+## AST output
+
+`parse_source` returns the same tree used by the evaluator. In AST mode,
+the CLI passes that tree to `format_ast` in the `formatters` package.
+Structured formats share one mapping of node fields. DOT and Mermaid share
+a traversal that assigns distinct identifiers to each occurrence of a node.
+See [output formats](command-line.md#choose-an-output-format) for examples.

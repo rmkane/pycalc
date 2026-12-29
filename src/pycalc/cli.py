@@ -6,7 +6,7 @@ from functools import partial
 from typing import Final
 
 from . import ExpressionError, calculate, parse_source
-from .ast import format_tree
+from .formatters import FORMATTERS, format_ast
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
@@ -15,10 +15,12 @@ EXIT_ERROR: Final = 1
 _SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(\[{+\s]")
 
 
-def run_expression(source: str, *, show_ast: bool = False) -> int:
+def run_expression(source: str, *, ast_format: str | None = None) -> int:
     try:
         result = (
-            format_tree(parse_source(source)) if show_ast else str(calculate(source))
+            format_ast(parse_source(source), ast_format)
+            if ast_format
+            else str(calculate(source))
         )
         print(result)
     except ExpressionError as error:
@@ -45,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-V", "--version", action="version", version=VERSION_LABEL)
     parser.add_argument(
+        "-f",
+        "--format",
+        choices=tuple(FORMATTERS),
+        help="AST output format (default: tree)",
+    )
+    parser.add_argument(
         "--ast", action="store_true", help="print the syntax tree without evaluating"
     )
     parser.add_argument(
@@ -69,7 +77,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = sys.argv[1:] if argv is None else argv
     options = parser.parse_args(normalize_args(args))
-    run = partial(run_expression, show_ast=options.ast)
+    if options.format and not options.ast:
+        parser.error("--format requires --ast")
+    ast_format = (options.format or "tree") if options.ast else None
+    run = partial(run_expression, ast_format=ast_format)
     if options.interactive:
         if options.expression:
             parser.error("--interactive cannot be combined with an expression")
