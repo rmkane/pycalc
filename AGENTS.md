@@ -52,3 +52,4 @@
 - Omit the body when the subject fully explains the change.
 - Separate the subject and body with a blank line.
 - Wrap commit bodies at 72 characters.
+- Do not add attributions or trailers, such as `Co-Authored-By`, to commits.
