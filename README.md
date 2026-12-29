@@ -1,6 +1,7 @@
 # pycalc
 
 [![CI][ci]][ci-workflow]
+[![Coverage][coverage-badge]][ci-workflow]
 [![Python 3.12+][python-badge]](pyproject.toml)
 [![License: GPL v3 only][license-badge]](LICENSE)
 
@@ -35,5 +36,6 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 
   [ci]: https://github.com/rmkane/pycalc/actions/workflows/ci.yml/badge.svg?branch=main
   [ci-workflow]: https://github.com/rmkane/pycalc/actions/workflows/ci.yml
+  [coverage-badge]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmkane%2Fpycalc%2Fcoverage-badge%2Fcoverage.json
   [python-badge]: https://img.shields.io/badge/python-3.12%2B-3776AB
   [license-badge]: https://img.shields.io/badge/license-GPLv3%20only-blue

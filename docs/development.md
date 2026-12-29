@@ -79,6 +79,11 @@ Both fail if combined coverage falls below 95%. The terminal report lists missed
 and branches in `src/pycalc`. Open `htmlcov/index.html` to inspect each module.
 Use `make test` for a quicker run without coverage instrumentation.
 
+The README badge shows the lowest combined coverage across the Python
+matrix. After all checks pass on a push to `main`, CI publishes the percentage
+to `coverage.json` on the dedicated `coverage-badge` branch. Shields.io reads
+that public file. Failed builds and pull requests leave the badge unchanged.
+
 ## Versioning
 
 The project version lives in `pyproject.toml`. Run `make version` to display

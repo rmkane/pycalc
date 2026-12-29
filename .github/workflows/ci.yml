@@ -29,3 +29,51 @@ jobs:
           wheel=("$GITHUB_WORKSPACE"/dist/*.whl)
           result=$(uv run --isolated --with "${wheel[0]}" pycalc '2^3')
           test "$result" = 8
+      - name: Record statement and branch coverage
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: uv run coverage report --format=total > "coverage-$UV_PYTHON.txt"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: coverage-${{ matrix.python }}
+          path: coverage-*.txt
+          retention-days: 1
+
+  coverage-badge:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: coverage-badge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/totals
+      - name: Publish the lowest coverage across Python versions
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "Skipping a superseded main build"
+            exit 0
+          fi
+          if git ls-remote --exit-code origin refs/heads/coverage-badge; then
+            git fetch origin coverage-badge
+            git switch -c coverage-badge FETCH_HEAD
+          else
+            git switch --orphan coverage-badge
+          fi
+          total=$(sort -n "$RUNNER_TEMP"/totals/coverage-*.txt | head -1)
+          [[ "$total" =~ ^[0-9]+([.][0-9]+)?$ ]] || exit 1
+          jq -n --arg value "$total%" '{
+            schemaVersion: 1, label: "coverage", message: $value, color: "brightgreen"
+          }' > coverage.json
+          git add coverage.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "ci(coverage): update badge to $total%"
+          git push origin HEAD:coverage-badge
