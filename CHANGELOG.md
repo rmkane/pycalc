@@ -34,4 +34,5 @@
 
 ### Fixed
 
+- Evaluate long operator chains without reporting them as deeply nested.
 - Return status 1 without a shutdown error when a Windows stdout pipe closes.

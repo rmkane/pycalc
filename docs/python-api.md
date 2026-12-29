@@ -34,7 +34,7 @@ Choose a nonzero divisor.
 | `ExpressionError` | Empty input, an unexpected token, or mismatched brackets |
 | `ValueError` | Invalid function domains or complex operands with `%` or `//` |
 | `ArithmeticError` | Division by zero or floating-point overflow during a power |
-| `RecursionError` | Deeply nested input or a very deep expression tree |
+| `RecursionError` | Deeply nested input, or formatting a very deep tree |
 
 Import `ExpressionError` from `pycalc` to handle syntax errors. It subclasses
 `ValueError` and exposes one-based `line` and `column` attributes plus the
@@ -47,6 +47,8 @@ raises `ValueError`. Evaluation rejects integers larger than 65,536 bits and
 non-finite numbers with `OverflowError`. The evaluator checks the minimum
 size of integer powers before computing them. Python also limits recursion
 and decimal conversion, so a valid integer may still be too long to print.
+Long operator chains evaluate without recursion, but formatting their syntax
+trees can still reach the recursion limit.
 These limits do not provide process isolation or execution deadlines.
 
 See [Expression syntax](expressions.md) for the supported grammar and

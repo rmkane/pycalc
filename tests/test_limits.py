@@ -32,6 +32,12 @@ def test_nonfinite(source: str) -> None:
         calculate(source)
 
 
+def test_long_chain_is_not_deep_nesting() -> None:
+    terms = 10_000
+    assert calculate("+".join(["1"] * terms)) == terms
+    assert calculate("1" + "*2/2" * terms) == 1
+
+
 @given(st.integers(), st.integers().filter(bool))
 def test_divmod_matches_python(a: int, b: int) -> None:
     assert (calculate(f"{a}//{b}"), calculate(f"{a}%{b}")) == divmod(a, b)

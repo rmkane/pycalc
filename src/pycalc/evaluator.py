@@ -8,31 +8,50 @@ from .operators import BINARY_OPERATORS, UNARY_OPERATORS, Number
 
 
 def evaluate(node: Node, *, ans: Number | None = None) -> Number:
+    # Operator chains build left-deep trees. Walk that side without recursion
+    # so a long sum is not mistaken for deep nesting.
+    pending: list[BinaryNode] = []
+    while isinstance(node, BinaryNode):
+        pending.append(node)
+        node = node.left
+    result = _evaluate_operand(node, ans)
+    while pending:
+        parent = pending.pop()
+        right = evaluate(parent.right, ans=ans)
+        result = _check_result(BINARY_OPERATORS[parent.op](result, right))
+    return result
+
+
+def _evaluate_operand(
+    node: LiteralNode | NameNode | CallNode | UnaryNode, ans: Number | None
+) -> Number:
     match node:
         case LiteralNode(value):
-            result = value
+            return _check_result(value)
         case NameNode("ans"):
             if ans is None:
                 raise ValueError("ans requires a previous result in this session")
-            result = ans
+            return _check_result(ans)
         case NameNode(name):
-            result = CONSTANTS[name]
+            return CONSTANTS[name]
         case CallNode(name, argument):
-            arg = evaluate(argument, ans=ans)
-            if isinstance(arg, complex):
-                raise ValueError(f"{name} requires a real argument")
-            try:
-                result = FUNCTIONS[name](arg)
-            except ValueError as error:
-                raise ValueError(f"{name}: {error}") from error
+            return _check_result(_call(name, evaluate(argument, ans=ans)))
         case UnaryNode(op, operand):
             return UNARY_OPERATORS[op](evaluate(operand, ans=ans))
-        case BinaryNode(op, left, right):
-            result = BINARY_OPERATORS[op](
-                evaluate(left, ans=ans), evaluate(right, ans=ans)
-            )
         case _:
             assert_never(node)
+
+
+def _call(name: str, argument: Number) -> Number:
+    if isinstance(argument, complex):
+        raise ValueError(f"{name} requires a real argument")
+    try:
+        return FUNCTIONS[name](argument)
+    except ValueError as error:
+        raise ValueError(f"{name}: {error}") from error
+
+
+def _check_result(result: Number) -> Number:
     if isinstance(result, int):
         if result.bit_length() > MAX_INTEGER_BITS:
             raise OverflowError(f"integer exceeds {MAX_INTEGER_BITS} bits")

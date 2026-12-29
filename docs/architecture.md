@@ -26,7 +26,8 @@ BinaryNode("+")
 
 [The evaluator](../src/pycalc/evaluator.py) evaluates the two children of
 each binary node before applying its operator. Multiplication produces
-`12`, then addition produces `14`. Grouping brackets change the tree shape without
+`12`, then addition produces `14`. It walks left operands in a loop, so a long
+chain such as `1 + 1 + ...` does not consume the recursion limit. Grouping brackets change the tree shape without
 requiring a separate node type.
 
 ## Parsing and precedence
