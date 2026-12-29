@@ -11,6 +11,11 @@ authors = [
 requires-python = ">=3.12"
 dependencies = []
 
+[project.urls]
+Repository = "https://github.com/rmkane/pycalc"
+Issues = "https://github.com/rmkane/pycalc/issues"
+Changelog = "https://github.com/rmkane/pycalc/blob/main/CHANGELOG.md"
+
 [project.scripts]
 pycalc = "pycalc.cli:main"
 
