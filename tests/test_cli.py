@@ -121,6 +121,14 @@ def test_deep_expression(capsys: pytest.CaptureFixture[str]) -> None:
     assert "too deeply nested" in capsys.readouterr().err
 
 
+def test_undisplayable_integer(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["10^5000"]) == 1
+    assert capsys.readouterr() == (
+        "",
+        "Error: integer result is too long to display\n",
+    )
+
+
 def test_mismatched_brackets(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["([4+2)-8]*9"]) == 1
     assert capsys.readouterr().err == (

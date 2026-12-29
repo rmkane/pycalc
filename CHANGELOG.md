@@ -35,4 +35,6 @@
 ### Fixed
 
 - Evaluate long operator chains without reporting them as deeply nested.
+- Report oversized results and deep nesting with the same readable messages
+  in one-shot, interactive, and batch modes.
 - Return status 1 without a shutdown error when a Windows stdout pipe closes.

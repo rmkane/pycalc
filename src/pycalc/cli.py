@@ -10,12 +10,13 @@ from typing import Final
 
 from . import ExpressionError, Number, parse_source
 from .batch import run_lines
+from .errors import describe_error
 from .evaluator import evaluate
 from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
 from .functions import CONSTANTS, FUNCTIONS
 from .limits import MAX_SOURCE_CHARS
-from .output import write_lines
+from .output import format_number, write_lines
 from .repl import run_repl
 from .tokenizer import tokenize
 from .version import PROGRAM_NAME, VERSION_LABEL
@@ -42,17 +43,16 @@ def run_expression(
 ) -> Number | str | None:
     try:
         result = _render(source, ans, mode)
-        write_lines((str(result),), output)
+        text = result if isinstance(result, str) else format_number(result)
+        write_lines((text,), output)
     except ExpressionError as error:
         print(f"Error: {error}", file=sys.stderr)
         if error.text:
             print(error.text.expandtabs(), file=sys.stderr)
             width = len(error.text[: error.column - 1].expandtabs())
             print(" " * width + "^", file=sys.stderr)
-    except RecursionError:
-        print("Error: expression is too deeply nested", file=sys.stderr)
-    except (ValueError, ArithmeticError) as error:
-        print(f"Error: {error}", file=sys.stderr)
+    except (ValueError, ArithmeticError, RecursionError) as error:
+        print(f"Error: {describe_error(error)}", file=sys.stderr)
     else:
         return result
     return None

@@ -6,6 +6,16 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .operators import Number
+
+
+def format_number(value: Number) -> str:
+    try:
+        return str(value)
+    except ValueError as error:
+        # Python caps the number of digits when converting integers to text.
+        raise ValueError("integer result is too long to display") from error
+
 
 def write_lines(lines: Iterable[str], destination: Path | None) -> None:
     if destination is None:

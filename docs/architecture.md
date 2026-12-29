@@ -79,6 +79,9 @@ offsets for successful calculations. The public [Python API](python-api.md)
 raises `ExpressionError`. The CLI renders the source line and caret for both
 one-shot calculations and interactive sessions.
 
+[`errors.py`](../src/pycalc/errors.py) also supplies `describe_error`, which
+gives one-shot, interactive, and batch modes the same message for deep nesting.
+
 ## Token output
 
 With `--tokens`, the CLI prints the tokenizer's tuple as JSON and skips

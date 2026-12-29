@@ -23,7 +23,10 @@ def _power(base: Number, exponent: Number) -> Number:
         and (base.bit_length() - 1) * exponent >= MAX_INTEGER_BITS
     ):
         raise OverflowError(f"integer exceeds {MAX_INTEGER_BITS} bits")
-    return base**exponent
+    try:
+        return base**exponent
+    except OverflowError as error:
+        raise OverflowError("result is too large for a float") from error
 
 
 def _real(value: Number) -> int | float:

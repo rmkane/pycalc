@@ -69,3 +69,26 @@ def test_plain_batch_preserves_existing_file(
     monkeypatch.setattr(sys, "stdin", io.StringIO("1\n1/0\n3\n"))
     assert main(["--lines", "-o", str(destination)]) == 1
     assert destination.read_text() == "original"
+
+
+@pytest.mark.parametrize("args", [["--lines"], ["--lines", "-f", "jsonl"]])
+def test_readable_limit_errors(
+    args: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    nested = "+" * (sys.getrecursionlimit() + 1) + "1"
+    monkeypatch.setattr(sys, "stdin", io.StringIO(f"{nested}\n10^5000\n"))
+    assert main(args) == 1
+    output = capsys.readouterr()
+    messages = [
+        "expression is too deeply nested",
+        "integer result is too long to display",
+    ]
+    assert output.err.splitlines() == [
+        f"Error on input line {line}: {message}"
+        for line, message in enumerate(messages, start=1)
+    ]
+    if "jsonl" in args:
+        rows = [json.loads(row) for row in output.out.splitlines()]
+        assert [row["error"] for row in rows] == messages

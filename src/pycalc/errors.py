@@ -1,3 +1,10 @@
+def describe_error(error: Exception) -> str:
+    """Return a user-facing message, replacing Python's recursion wording."""
+    if isinstance(error, RecursionError):
+        return "expression is too deeply nested"
+    return str(error)
+
+
 class ParseError(ValueError):
     """A syntax error at a zero-based token index, including end of input."""
 

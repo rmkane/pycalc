@@ -32,6 +32,12 @@ def test_nonfinite(source: str) -> None:
         calculate(source)
 
 
+@pytest.mark.parametrize("source", ["2.0^5000", "(10^400)^-1", "(-2.5)^5000.5"])
+def test_float_power_overflow(source: str) -> None:
+    with pytest.raises(OverflowError, match="too large for a float"):
+        calculate(source)
+
+
 def test_long_chain_is_not_deep_nesting() -> None:
     terms = 10_000
     assert calculate("+".join(["1"] * terms)) == terms

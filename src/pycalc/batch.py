@@ -5,10 +5,11 @@ from pathlib import Path
 from typing import TextIO
 
 from .calculator import calculate
+from .errors import describe_error
 from .exit_codes import ExitCode
 from .limits import MAX_SOURCE_CHARS
 from .operators import Number
-from .output import write_lines
+from .output import format_number, write_lines
 
 
 class _IncompleteBatch(Exception):
@@ -44,12 +45,14 @@ def run_lines(stream: TextIO, output: Path | None, *, jsonl: bool) -> ExitCode:
                 continue
             try:
                 value = calculate(source)
-                yield _record(index, value) if jsonl else str(value)
+                text = format_number(value)
+                yield _record(index, value) if jsonl else text
             except (ValueError, ArithmeticError, RecursionError) as error:
                 status = ExitCode.ERROR
-                print(f"Error on input line {index}: {error}", file=sys.stderr)
+                message = describe_error(error)
+                print(f"Error on input line {index}: {message}", file=sys.stderr)
                 if jsonl:
-                    yield json.dumps({"line": index, "error": str(error)})
+                    yield json.dumps({"line": index, "error": message})
 
         if status == ExitCode.ERROR and not jsonl and output is not None:
             raise _IncompleteBatch
