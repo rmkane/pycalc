@@ -19,4 +19,9 @@
 - Commit only when asked; keep commits small and focused.
 - Use Conventional Commits (`type(scope): description`), with lowercase,
   imperative wording and a subject of at most 50 characters.
+- Include a commit body for non-trivial changes.
+- Use bullet points to summarize distinct changes.
+- Explain motivation and trade-offs when relevant.
+- Omit the body when the subject fully explains the change.
+- Separate the subject and body with a blank line.
 - Wrap commit bodies at 72 characters.
