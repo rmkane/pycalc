@@ -141,7 +141,7 @@ for how the evaluator walks the tree.
 
 ### Choose an output format
 
-Use `--ast --format NAME` or `--ast -f NAME`. The format flag requires `--ast`.
+Use `--ast --format NAME` or `--ast -f NAME`. These formats require `--ast`.
 For scripts, use one-shot mode so prompts and the welcome banner stay out
 of the output.
 
@@ -175,3 +175,13 @@ Both diagram formats label edges with the operand role.
 
 A named constant appears as a `name` node. A function call has type `call`
 and fields `name` and `argument`.
+
+## Inspect tokens
+
+`--tokens` prints the tokenizer's output as a JSON array without parsing
+or evaluating it. It preserves unknown characters for debugging.
+
+```text
+$ uv run pycalc --tokens 'sin(pi/2)'
+["sin", "(", "pi", "/", "2", ")"]
+```

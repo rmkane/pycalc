@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import re
 import sys
@@ -15,16 +16,19 @@ from .functions import CONSTANTS, FUNCTIONS
 from .limits import MAX_SOURCE_CHARS
 from .output import write_output
 from .repl import run_repl
+from .tokenizer import tokenize
 from .version import PROGRAM_NAME, VERSION_LABEL
 
 _NAMES: Final = "|".join((*CONSTANTS, *FUNCTIONS, "ans"))
 _SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 
 
-def _render(source: str, ans: Number | None, ast_format: str | None) -> Number | str:
+def _render(source: str, ans: Number | None, mode: str | None) -> Number | str:
+    if mode == "tokens":
+        return json.dumps(tokenize(source))
     node = parse_source(source)
-    if ast_format:
-        return format_ast(node, ast_format)
+    if mode:
+        return format_ast(node, mode)
     return evaluate(node, ans=ans)
 
 
@@ -32,11 +36,11 @@ def run_expression(
     source: str,
     ans: Number | None = None,
     *,
-    ast_format: str | None = None,
+    mode: str | None = None,
     output: Path | None = None,
 ) -> Number | str | None:
     try:
-        result = _render(source, ans, ast_format)
+        result = _render(source, ans, mode)
         write_output(str(result), output)
     except ExpressionError as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -74,8 +78,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=tuple(FORMATTERS),
         help="AST output format (default: tree)",
     )
-    parser.add_argument(
+    inspection = parser.add_mutually_exclusive_group()
+    inspection.add_argument(
         "--ast", action="store_true", help="print the syntax tree without evaluating"
+    )
+    inspection.add_argument(
+        "--tokens", action="store_true", help="print tokens as a JSON array"
     )
     parser.add_argument(
         "-i", "--interactive", action="store_true", help="start an interactive session"
@@ -105,8 +113,10 @@ def _dispatch(argv: Sequence[str] | None) -> ExitCode:
     if options.format and not options.ast:
         parser.error("--format requires --ast")
     output = None if options.output == Path("-") else options.output
-    ast_format = (options.format or "tree") if options.ast else None
-    run = partial(run_expression, ast_format=ast_format, output=output)
+    mode = (options.format or "tree") if options.ast else None
+    run = partial(
+        run_expression, mode="tokens" if options.tokens else mode, output=output
+    )
     if options.interactive:
         if options.expression:
             parser.error("--interactive cannot be combined with an expression")

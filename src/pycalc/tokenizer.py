@@ -1,6 +1,7 @@
 import re
 from typing import Final
 
+from .limits import MAX_SOURCE_CHARS
 from .operators import BINARY_OPERATORS
 
 type Tokens = tuple[str, ...]
@@ -16,6 +17,8 @@ TOKEN_PATTERN: Final = re.compile(
 
 
 def tokenize(source: str) -> Tokens:
+    if len(source) > MAX_SOURCE_CHARS:
+        raise ValueError(f"expression exceeds {MAX_SOURCE_CHARS} characters")
     return tuple(TOKEN_PATTERN.findall(source))
 
 

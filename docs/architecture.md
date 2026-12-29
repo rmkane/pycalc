@@ -73,6 +73,11 @@ offsets for successful calculations. The public [Python API](python-api.md)
 raises `ExpressionError`. The CLI renders the source line and caret for both
 one-shot calculations and interactive sessions.
 
+## Token output
+
+With `--tokens`, the CLI prints the tokenizer's tuple as JSON and skips
+parsing. The tokenizer enforces the source length limit for every mode.
+
 ## AST output
 
 `parse_source` returns the same tree used by the evaluator. In AST mode,
