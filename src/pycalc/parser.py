@@ -5,7 +5,7 @@ from typing import Final, TypeGuard
 
 from .ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
 from .errors import ParseError
-from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS
+from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS, PREVIOUS_RESULT
 from .operators import (
     ADDITIVE_OPS,
     MULTIPLICATIVE_OPS,
@@ -71,32 +71,46 @@ def parse_call(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     return CallNode(name, arguments), end + 1
 
 
+def parse_name(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    token = tokens[pos]
+    name = CONSTANT_ALIASES.get(token, token)
+    if name in CONSTANTS or name == PREVIOUS_RESULT:
+        return NameNode(name), pos + 1
+    if names and name in names:
+        return LiteralNode(names[name]), pos + 1
+    is_call = peek(tokens, pos + 1) == "("
+    raise ParseError(describe_unknown_name(name, names, is_call), pos)
+
+
+def parse_group(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    expected = GROUPING_PAIRS[tokens[pos]]
+    node, end = parse_expression(tokens, pos + 1, names)
+    actual = peek(tokens, end)
+    if actual != expected:
+        detail = f" but got {actual!r}" if actual else ""
+        raise ParseError(f"expected {expected!r}{detail}", end)
+    return node, end + 1
+
+
+def parse_number(tokens: Tokens, pos: int) -> ParseResult:
+    token = tokens[pos]
+    try:
+        value = float(token) if any(c in token for c in ".eE") else int(token)
+    except ValueError as error:
+        raise ParseError("integer literal is too long", pos) from error
+    return LiteralNode(value), pos + 1
+
+
 def parse_primary(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     token = peek(tokens, pos)
     if token in FUNCTIONS:
         return parse_call(tokens, pos, names)
-    name = CONSTANT_ALIASES.get(token, token)
-    if name in CONSTANTS or name == "ans":
-        return NameNode(name), pos + 1
-    if names and token in names:
-        return LiteralNode(names[token]), pos + 1
     if token.isidentifier():
-        is_call = peek(tokens, pos + 1) == "("
-        raise ParseError(describe_unknown_name(token, names, is_call), pos)
+        return parse_name(tokens, pos, names)
     if token in GROUPING_PAIRS:
-        expected = GROUPING_PAIRS[token]
-        node, pos = parse_expression(tokens, pos + 1, names)
-        actual = peek(tokens, pos)
-        if actual != expected:
-            detail = f" but got {actual!r}" if actual else ""
-            raise ParseError(f"expected {expected!r}{detail}", pos)
-        return node, pos + 1
+        return parse_group(tokens, pos, names)
     if re.fullmatch(NUMBER_PATTERN, token):
-        try:
-            value = float(token) if any(c in token for c in ".eE") else int(token)
-        except ValueError as error:
-            raise ParseError("integer literal is too long", pos) from error
-        return LiteralNode(value), pos + 1
+        return parse_number(tokens, pos)
     detail = f", got {token!r}" if token else ""
     raise ParseError(f"expected a number or opening bracket{detail}", pos)
 

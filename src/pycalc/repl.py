@@ -1,15 +1,17 @@
 import re
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from textwrap import fill
 from typing import Final
 
 from .exit_codes import ExitCode
-from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS
+from .functions import BUILTIN_NAMES, CONSTANTS, FUNCTIONS
 from .history import session_history
 from .operators import Number
 from .output import format_number
 from .parser import Names
+from .tokenizer import NAME_PATTERN
 from .version import PROGRAM_NAME, VERSION_LABEL
 
 type RunExpression = Callable[[str, Number | None, Names | None], Number | str | None]
@@ -19,17 +21,13 @@ EXIT_COMMANDS: Final = frozenset({"exit", "quit"})
 HELP_COMMAND: Final = "help"
 VARIABLES_COMMAND: Final = "vars"
 RESET_COMMAND: Final = "reset"
-VARIABLE_PATTERN: Final = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 RESERVED_NAMES: Final = frozenset(
     {
-        *CONSTANTS,
-        *CONSTANT_ALIASES,
-        *FUNCTIONS,
+        *BUILTIN_NAMES,
         *EXIT_COMMANDS,
         HELP_COMMAND,
         VARIABLES_COMMAND,
         RESET_COMMAND,
-        "ans",
     }
 )
 WELCOME_MESSAGE: Final = "Type 'help' for help or 'exit' to quit."
@@ -46,6 +44,14 @@ HELP_TEXT: Final = (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class Session:
+    """The values that one line of input passes on to the next."""
+
+    ans: Number | None = None
+    variables: Names = field(default_factory=dict)
+
+
 def split_assignment(source: str) -> tuple[str, str]:
     """Return the variable name, if any, and the expression to evaluate.
 
@@ -57,7 +63,7 @@ def split_assignment(source: str) -> tuple[str, str]:
     name = target.strip()
     if name in RESERVED_NAMES:
         raise ValueError(f"{name!r} is a built-in name and cannot be assigned")
-    if not VARIABLE_PATTERN.fullmatch(name):
+    if not re.fullmatch(NAME_PATTERN, name):
         raise ValueError(f"cannot assign to {name!r}. Use a name, as in r = 5")
     return name, " " * (len(target) + 1) + expression
 
@@ -70,38 +76,51 @@ def format_variables(variables: Names) -> str:
     )
 
 
+def calculate_line(
+    source: str, session: Session, run_expression: RunExpression
+) -> Session:
+    """Evaluate an expression or assignment and return the updated session."""
+    name, expression = split_assignment(source)
+    result = run_expression(expression, session.ans, session.variables)
+    if not isinstance(result, (int, float)):
+        return session
+    assigned = {name: result} if name else {}
+    return Session(result, {**session.variables, **assigned})
+
+
+def run_line(
+    source: str, session: Session, run_expression: RunExpression, inspecting: bool
+) -> Session:
+    """Run a command or expression and return the session for the next line."""
+    line = source.strip()
+    if not line:
+        return session
+    if line == HELP_COMMAND:
+        print(HELP_TEXT)
+        return session
+    if line == VARIABLES_COMMAND:
+        print(format_variables(session.variables))
+        return session
+    if line == RESET_COMMAND:
+        print("Cleared variables and ans.")
+        return Session()
+    if inspecting:
+        run_expression(source, session.ans, None)
+        return session
+    return calculate_line(source, session, run_expression)
+
+
 @session_history()
 def run_repl(run_expression: RunExpression, *, inspecting: bool = False) -> ExitCode:
-    """Run a session. Only this loop holds the previous result and variables."""
-    ans: Number | None = None
-    variables: dict[str, Number] = {}
-
+    session = Session()
     print(VERSION_LABEL)
     print(WELCOME_MESSAGE)
     while True:
         try:
             source = input(PROMPT)
-            line = source.strip()
-            if line in EXIT_COMMANDS:
+            if source.strip() in EXIT_COMMANDS:
                 return ExitCode.SUCCESS
-            if line == HELP_COMMAND:
-                print(HELP_TEXT)
-            elif line == VARIABLES_COMMAND:
-                print(format_variables(variables))
-            elif line == RESET_COMMAND:
-                ans = None
-                variables.clear()
-                print("Cleared variables and ans.")
-            elif line:
-                if inspecting:
-                    run_expression(source, ans, None)
-                    continue
-                name, expression = split_assignment(source)
-                result = run_expression(expression, ans, variables)
-                if isinstance(result, (int, float)):
-                    ans = result
-                    if name:
-                        variables[name] = result
+            session = run_line(source, session, run_expression, inspecting)
         except ValueError as error:
             print(f"Error: {error}", file=sys.stderr)
         except EOFError:

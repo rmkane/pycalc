@@ -7,12 +7,13 @@ from .operators import BINARY_OPERATORS
 type Tokens = tuple[str, ...]
 
 NUMBER_PATTERN: Final = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+NAME_PATTERN: Final = r"[A-Za-z_][A-Za-z_0-9]*"
 # Match longer operators first, then preserve unknown characters for the parser.
 _OPERATOR_PATTERN: Final = "|".join(
     re.escape(op) for op in sorted(BINARY_OPERATORS, key=len, reverse=True)
 )
 TOKEN_PATTERN: Final = re.compile(
-    rf"{NUMBER_PATTERN}|[A-Za-z_][A-Za-z_0-9]*|{_OPERATOR_PATTERN}|\S"
+    rf"{NUMBER_PATTERN}|{NAME_PATTERN}|{_OPERATOR_PATTERN}|\S"
 )
 
 
