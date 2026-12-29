@@ -60,10 +60,10 @@ build: lock-check ## Build the source archive and wheel in dist/
 
 ##@ Checks
 
-.PHONY: check lock-check format-check typecheck lint test
+.PHONY: check lock-check format-check typecheck lint test coverage
 
 check: export UV_LOCKED := true
-check: lock-check format-check typecheck lint test ## Run all project checks
+check: lock-check format-check typecheck lint coverage ## Run all project checks
 
 lock-check: ## Verify uv.lock without modifying it
 	uv lock --check
@@ -83,6 +83,9 @@ lint: install ## Check Python style with Ruff
 test: install ## Run the pytest suite
 	@printf "$(GREEN)==>$(RESET) Running tests\n"
 	uv run pytest
+
+coverage: install ## Run tests with branch coverage and an HTML report
+	uv run pytest --cov --cov-report=term-missing --cov-report=html
 
 ##@ Cleanup
 

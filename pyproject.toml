@@ -22,6 +22,7 @@ build-backend = "uv_build"
 dev = [
     "mypy",
     "pytest",
+    "pytest-cov>=7.1.0",
     "ruff",
 ]
 
@@ -39,3 +40,10 @@ strict = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
+
+[tool.coverage.run]
+branch = true
+source = ["pycalc"]
+
+[tool.coverage.report]
+show_missing = true

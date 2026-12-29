@@ -40,6 +40,7 @@ stale after an intentional dependency edit, run `uv lock` and review the diff.
 | `make typecheck` | Run mypy in strict mode |
 | `make lint` | Run Ruff checks |
 | `make test` | Run the pytest suite |
+| `make coverage` | Run pytest with branch coverage and generate an HTML report |
 
 For a focused change, start with the corresponding test module.
 
@@ -70,3 +71,9 @@ checkout and verifies that `pycalc '2^3'` prints `8`.
 
 Use `make clean` to delete untracked build outputs and tool caches.
 It preserves `.venv`.
+
+## Coverage
+
+`make check` includes `make coverage`. The terminal report lists missed lines
+and branches in `src/pycalc`. Open `htmlcov/index.html` to inspect each module.
+Use `make test` for a quicker run without coverage instrumentation.
