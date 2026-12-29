@@ -1,5 +1,7 @@
 # pycalc
 
+[![CI][ci]][ci-workflow]
+
 Evaluate arithmetic expressions in your terminal, in an interactive session,
 or from Python. Requires Python 3.12 or later and uses only the standard
 library at runtime. Licensed under the [GNU GPL version 3 only](LICENSE).
@@ -26,3 +28,8 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 - [Architecture](docs/architecture.md)
 - [Proposed calculator enhancements](docs/enhancements.md)
 - [Changelog](CHANGELOG.md)
+
+<!-- References -->
+
+  [ci]: https://github.com/rmkane/pycalc/actions/workflows/ci.yml/badge.svg?branch=main
+  [ci-workflow]: https://github.com/rmkane/pycalc/actions/workflows/ci.yml
