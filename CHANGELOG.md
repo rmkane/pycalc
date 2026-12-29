@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-29
+
 ### Added
 
 - Evaluate arithmetic expressions with the `pycalc` command, piped input,

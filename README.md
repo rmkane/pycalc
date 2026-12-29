@@ -11,8 +11,15 @@ library at runtime. Licensed under the [GNU GPL version 3 only](LICENSE).
 
 ## Getting started
 
-With [uv](https://docs.astral.sh/uv/) and Make installed, run these commands
-from the repository root.
+With [uv](https://docs.astral.sh/uv/) installed, add the `pycalc` command.
+
+```sh
+uv tool install git+https://github.com/rmkane/pycalc@v0.1.0
+pycalc '(2 + 3) * 4'  # prints 20
+```
+
+To work from a checkout instead, install Make and run these commands from the
+repository root.
 
 ```sh
 make install
