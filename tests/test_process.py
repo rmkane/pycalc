@@ -1,3 +1,4 @@
+import errno
 import io
 import os
 import subprocess
@@ -42,6 +43,32 @@ def test_broken_pipe_handler() -> None:
     ):
         assert main(["1"]) == 1
     redirect.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("platform", "code", "closed_pipe"),
+    [
+        ("win32", errno.EINVAL, True),
+        ("win32", errno.ENOSPC, False),
+        ("linux", errno.EINVAL, False),
+    ],
+)
+def test_stdout_flush_failure(
+    platform: str, code: int, closed_pipe: bool, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with (
+        patch.object(sys, "platform", platform),
+        patch.object(sys.stdout, "flush", side_effect=OSError(code, "flush failed")),
+        patch.object(sys.stdout, "fileno", return_value=1),
+        patch("os.dup2") as redirect,
+    ):
+        assert main(["1"]) == 1
+    if closed_pipe:
+        redirect.assert_called_once()
+        assert not capsys.readouterr().err
+    else:
+        redirect.assert_not_called()
+        assert "flush failed" in capsys.readouterr().err
 
 
 def test_interrupt() -> None:

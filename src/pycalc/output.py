@@ -1,4 +1,6 @@
+import errno
 import stat
+import sys
 from contextlib import ExitStack
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -6,7 +8,13 @@ from tempfile import NamedTemporaryFile
 
 def write_output(result: str, destination: Path | None) -> None:
     if destination is None:
-        print(result, flush=True)
+        try:
+            print(result, flush=True)
+        except OSError as error:
+            # Windows can report a closed stdout pipe as EINVAL instead of EPIPE.
+            if sys.platform == "win32" and error.errno == errno.EINVAL:
+                raise BrokenPipeError from error
+            raise
         return
 
     try:
