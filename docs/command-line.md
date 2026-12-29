@@ -58,15 +58,34 @@ This also prints the welcome message and prompts.
 printf '2 + 3\n4 * 5\n' | uv run pycalc -i
 ```
 
+## Write results to a file
+
+Use `-o FILE` or `--output FILE` to save a calculation or an AST. Omit the
+option or use `-o -` to write to standard output. A lone `-` in place of
+the expression reads standard input, even in a terminal. Press Ctrl+D on
+an empty line to finish terminal input.
+
+```sh
+uv run pycalc '2 + 3' -o result.txt
+uv run pycalc --ast -f json '2 + 3' --output ast.json
+echo '2 + 3' | uv run pycalc --ast -f xml - -o ast.xml
+echo '2 + 3' | uv run pycalc - -o -
+```
+
+File output uses UTF-8 with a final newline. A successful calculation or
+render replaces the file contents. A syntax, calculation, or formatting
+error leaves the file untouched. The parent directory must already exist.
+Interactive sessions reject file destinations.
+
 ## Use pycalc in a script
 
 For machine-readable output, use one-shot mode. A successful calculation
-writes the result to standard output. Errors go to standard error.
+writes the result to standard output by default. Errors go to standard error.
 
 | Exit status | Meaning |
 | --- | --- |
 | 0 | Success, help displayed, or a session closed normally |
-| 1 | A one-shot calculation failed, such as division by zero |
+| 1 | Calculation, formatting, or output failed |
 | 2 | Invalid CLI arguments, such as combining `-i` with an expression |
 
 See [Expression syntax](expressions.md) for supported input and common mistakes.

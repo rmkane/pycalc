@@ -2,6 +2,7 @@ import io
 import runpy
 import sys
 from importlib.metadata import version
+from pathlib import Path
 
 import pytest
 
@@ -179,3 +180,63 @@ def test_invalid_format_usage(args: list[str]) -> None:
 def test_ast_format_flag(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--ast", "--format", "sexpr", "-2/0"]) == 0
     assert capsys.readouterr().out == "(/ (- 2) 0)\n"
+
+
+def test_output_overwrites_after_success(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "result file.txt"
+    path.write_text("old contents")
+    assert main(["5", "-", "2", "-o", str(path)]) == 0
+    assert path.read_bytes() == b"3\n"
+    assert capsys.readouterr() == ("", "")
+
+
+def test_ast_file_from_pipe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "tree.txt"
+    monkeypatch.setattr(sys, "stdin", io.StringIO("1 / 0"))
+    assert main(["--ast", "--output", str(path)]) == 0
+    assert path.read_text(encoding="utf-8") == (
+        'BinaryNode("/")\n├── LiteralNode(1)\n└── LiteralNode(0)\n'
+    )
+    assert capsys.readouterr() == ("", "")
+
+
+def test_explicit_streams(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    stream = io.StringIO("2 + 3")
+    monkeypatch.setattr(stream, "isatty", lambda: True)
+    monkeypatch.setattr(sys, "stdin", stream)
+    assert main(["--ast", "-f", "sexpr", "-", "-o", "-"]) == 0
+    assert capsys.readouterr().out == "(+ 2 3)\n"
+
+
+@pytest.mark.parametrize("expression", ["2 +", "1 / 0"])
+def test_error_preserves_file(
+    expression: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "result"
+    path.write_text("keep")
+    assert main(["-o", str(path), expression]) == 1
+    assert path.read_text() == "keep"
+    output = capsys.readouterr()
+    assert not output.out
+    assert output.err.startswith("Error:")
+
+
+def test_output_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["-o", str(tmp_path), "2"]) == 1
+    output = capsys.readouterr()
+    assert not output.out
+    assert str(tmp_path) in output.err
+
+
+def test_repl_rejects_file(tmp_path: Path) -> None:
+    path = tmp_path / "result"
+    with pytest.raises(SystemExit) as exc:
+        main(["-i", "-o", str(path)])
+    assert exc.value.code == 2
+    assert not path.exists()
