@@ -6,7 +6,7 @@ from .operators import BINARY_OPERATORS
 
 type Tokens = tuple[str, ...]
 
-NUMBER_PATTERN: Final = r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+NUMBER_PATTERN: Final = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 # Match longer operators first, then preserve unknown characters for the parser.
 _OPERATOR_PATTERN: Final = "|".join(
     re.escape(op) for op in sorted(BINARY_OPERATORS, key=len, reverse=True)

@@ -31,6 +31,7 @@
 
 - Reject fractional powers of negative numbers instead of returning complex
   results. `Number` is now `int | float`.
+- Accept only the digits `0` through `9` in numbers.
 - Limit expression length and integer size and reject non-finite calculations.
 - Replace regular output files atomically and reject symlink destinations.
 - Exit quietly on closed pipes and return 130 on one-shot interrupts.

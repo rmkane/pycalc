@@ -1,6 +1,7 @@
 # Expression syntax and precedence
 
-Use integers (`42`), decimals (`.5`, `2.`), or scientific notation (`1.5e-3`).
+Use integers (`42`), decimals (`.5`, `2.`), or scientific notation (`1.5e-3`)
+with the digits `0` through `9`.
 Whitespace between tokens is optional. Parentheses `()`, square brackets `[]`,
 and braces `{}` all group expressions the same way. You can nest them in any
 order as long as each closing bracket matches the innermost open bracket.
