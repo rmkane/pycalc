@@ -124,3 +124,9 @@ def test_mismatched_brackets(capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().err == (
         "Error: expected ']' but got ')' at line 1, column 6\n([4+2)-8]*9\n     ^\n"
     )
+
+
+@pytest.mark.parametrize("source", ["-[17] // 5", "-{17} // 5"])
+def test_signed_group(source: str, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([source]) == 0
+    assert capsys.readouterr().out == "-4\n"

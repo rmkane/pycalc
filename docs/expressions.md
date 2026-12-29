@@ -12,6 +12,7 @@ Write multiplication explicitly, as in `2 * [3 + 4]`.
 | --- | --- | --- |
 | `2 + 3 * 4` | `2 + (3 * 4)` | `14` |
 | `([4+2]-8)*9` | `((4+2)-8)*9` | `-18` |
+| `8 // 3 * 2` | `(8 // 3) * 2` | `4` |
 | `8 / 4 / 2` | `(8 / 4) / 2` | `1.0` |
 | `5 - 3 - 1` | `(5 - 3) - 1` | `1` |
 | `2^3**2` | `2^(3**2)` | `512` |
@@ -20,9 +21,27 @@ Write multiplication explicitly, as in `2 * [3 + 4]`.
 | `2^-3` | `2^(-3)` | `0.125` |
 
 Both `^` and `**` mean exponentiation. Powers group from the right and accept
-a signed exponent. Multiplication and division share a precedence level and
+a signed exponent. The operators `*`, `/`, `//`, and `%` share a precedence level and
 group from the left. Addition and subtraction follow the same rule at a lower
 precedence. Unary `+` preserves the value and unary `-` negates it.
+
+## Floor division and modulo
+
+Floor division (`//`) rounds the quotient down toward negative infinity.
+Modulo (`%`) gives the remainder, which has the divisor's sign when nonzero.
+For integers and a nonzero divisor, `a == (a // b) * b + a % b`.
+
+| Expression | Result |
+| --- | --- |
+| `17 // 5` | `3` |
+| `17 % 5` | `2` |
+| `-17 // 5` | `-4` |
+| `-17 % 5` | `3` |
+| `17 % -5` | `-3` |
+| `7.5 // 2` | `3.0` |
+
+Both operators return a float when either operand is a float. They reject
+complex operands and zero divisors.
 
 ## Numeric results
 

@@ -10,7 +10,16 @@ from pycalc import ExpressionError, Number, calculate
     [
         ("2 + 3 * 4", 14),
         ("([4+2]-8)*9", -18),
+        ("{[2 + (3 * 4)] // 3} % 3", 1),
         ("[2 + 3] ** 2", 25),
+        ("17 // 5", 3),
+        ("-17 // 5", -4),
+        ("-17 % 5", 3),
+        ("17 % -5", -3),
+        ("7.5 // 2", 3.0),
+        ("7.5 % 2", 1.5),
+        ("8 // 3 * 2", 4),
+        ("2 + 17 % 3 ** 2", 10),
         ("(2 + 3) * 4", 20),
         ("8 / 4 / 2", 1),
         ("5 - 3 - 1", 1),
@@ -61,7 +70,29 @@ def test_oversized_integer() -> None:
     assert exc.value.column == 5
 
 
+@pytest.mark.parametrize("source", ["1//0", "1%0", "1//0.0", "1%0.0"])
+def test_zero_divisor(source: str) -> None:
+    with pytest.raises(ZeroDivisionError):
+        calculate(source)
+
+
+@pytest.mark.parametrize("source", ["(-1)^.5 // 2", "1 % (-1)^.5"])
+def test_complex_operand(source: str) -> None:
+    with pytest.raises(ValueError, match="real operands"):
+        calculate(source)
+
+
 @pytest.mark.parametrize("source", ["[]", "{}", "[2", "{4]", "1}", "2[3]", "[2]{3}"])
 def test_invalid_grouping(source: str) -> None:
     with pytest.raises(ExpressionError):
         calculate(source)
+
+
+@pytest.mark.parametrize(("a", "b"), [(17, 5), (-17, 5), (17, -5), (-17, -5)])
+def test_integer_remainder_identity(a: int, b: int) -> None:
+    quotient = calculate(f"{a} // {b}")
+    remainder = calculate(f"{a} % {b}")
+    assert isinstance(quotient, int)
+    assert isinstance(remainder, int)
+    assert (quotient, remainder) == divmod(a, b)
+    assert a == quotient * b + remainder
