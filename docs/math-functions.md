@@ -27,3 +27,4 @@ trigonometric results can have small rounding errors.
 
 The [Python API](python-api.md) raises `ValueError` for domain errors such as
 `sqrt(-1)` and `log(0)`. Invalid calls such as `sqrt()` raise `ExpressionError`.
+Use [the prompt](command-line.md#work-at-the-prompt) to reuse a result with `ans`.

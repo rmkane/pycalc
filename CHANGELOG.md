@@ -19,6 +19,7 @@
 - Save results or ASTs with `-o FILE` and use `-` for standard input or output.
 - Include a `py.typed` marker for Python type checkers.
 - Evaluate `pi`, `e`, `tau`, `sqrt`, `sin`, `cos`, and `log`.
+- Reuse the previous result in the REPL with `ans`.
 
 ### Changed
 

@@ -56,8 +56,9 @@ The `pycalc` script declared in [pyproject.toml](../pyproject.toml) and
 
 One-shot evaluation calls `run_expression` directly. For interactive input,
 the CLI passes that same function to [the REPL](../src/pycalc/repl.py).
-The REPL owns prompts, commands, and history. It continues after a failed
-calculation, while a one-shot invocation returns the failure status.
+It returns the result, or `None` after reporting an error. The REPL owns prompts,
+commands, history, and `ans`. It continues after a failed calculation, while a one-shot
+invocation returns the failure status.
 
 ## Syntax diagnostics
 
@@ -79,6 +80,7 @@ See [output formats](command-line.md#choose-an-output-format) for examples.
 ## Names and calls
 
 The parser recognizes names and function calls as primary expressions.
-`NameNode` keeps a symbolic constant. `CallNode` holds a function name and its
-argument. The evaluator resolves [constants and functions](math-functions.md)
-through read-only mappings.
+`NameNode` keeps a symbolic constant or `ans`. `CallNode` holds a function name
+and its argument. The evaluator resolves [constants and functions](math-functions.md)
+through read-only mappings. The REPL passes its previous result explicitly,
+so library calls share no mutable session state.

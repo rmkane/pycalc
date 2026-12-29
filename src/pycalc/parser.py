@@ -48,7 +48,7 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
     token = peek(tokens, pos)
     if token in FUNCTIONS:
         return parse_call(tokens, pos)
-    if token in CONSTANTS:
+    if token in CONSTANTS or token == "ans":
         return NameNode(token), pos + 1
     if token.isidentifier():
         raise ParseError(f"unknown name {token!r}", pos)

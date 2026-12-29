@@ -7,7 +7,8 @@ from functools import partial
 from pathlib import Path
 from typing import Final
 
-from . import ExpressionError, calculate, parse_source
+from . import ExpressionError, Number, parse_source
+from .evaluator import evaluate
 from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
 from .functions import CONSTANTS, FUNCTIONS
@@ -16,20 +17,27 @@ from .output import write_output
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
-_NAMES: Final = "|".join((*CONSTANTS, *FUNCTIONS))
+_NAMES: Final = "|".join((*CONSTANTS, *FUNCTIONS, "ans"))
 _SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 
 
+def _render(source: str, ans: Number | None, ast_format: str | None) -> Number | str:
+    node = parse_source(source)
+    if ast_format:
+        return format_ast(node, ast_format)
+    return evaluate(node, ans=ans)
+
+
 def run_expression(
-    source: str, *, ast_format: str | None = None, output: Path | None = None
-) -> ExitCode:
+    source: str,
+    ans: Number | None = None,
+    *,
+    ast_format: str | None = None,
+    output: Path | None = None,
+) -> Number | str | None:
     try:
-        result = (
-            format_ast(parse_source(source), ast_format)
-            if ast_format
-            else str(calculate(source))
-        )
-        write_output(result, output)
+        result = _render(source, ans, ast_format)
+        write_output(str(result), output)
     except ExpressionError as error:
         print(f"Error: {error}", file=sys.stderr)
         if error.text:
@@ -41,8 +49,8 @@ def run_expression(
     except (ValueError, ArithmeticError) as error:
         print(f"Error: {error}", file=sys.stderr)
     else:
-        return ExitCode.SUCCESS
-    return ExitCode.ERROR
+        return result
+    return None
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -96,8 +104,8 @@ def _dispatch(argv: Sequence[str] | None) -> ExitCode:
     options = parser.parse_args(normalize_args(args))
     if options.format and not options.ast:
         parser.error("--format requires --ast")
-    ast_format = (options.format or "tree") if options.ast else None
     output = None if options.output == Path("-") else options.output
+    ast_format = (options.format or "tree") if options.ast else None
     run = partial(run_expression, ast_format=ast_format, output=output)
     if options.interactive:
         if options.expression:
@@ -107,15 +115,18 @@ def _dispatch(argv: Sequence[str] | None) -> ExitCode:
         return run_repl(run)
     if options.expression and options.expression != ["-"]:
         # Undo normalization after argparse has removed flags and the -- marker.
-        return run(" ".join(arg.removeprefix(" ") for arg in options.expression))
-    source = ""
-    if options.expression or not sys.stdin.isatty():
-        source = sys.stdin.read(MAX_SOURCE_CHARS + 1)
-    if not source.strip():
-        parser.error(
-            "provide an expression like '3*2', pipe one in, or use -i for the REPL"
+        source = " ".join(arg.removeprefix(" ") for arg in options.expression)
+    else:
+        source = (
+            sys.stdin.read(MAX_SOURCE_CHARS + 1)
+            if options.expression or not sys.stdin.isatty()
+            else ""
         )
-    return run(source)
+        if not source.strip():
+            parser.error(
+                "provide an expression like '3*2', pipe one in, or use -i for the REPL"
+            )
+    return ExitCode.ERROR if run(source) is None else ExitCode.SUCCESS
 
 
 def main(argv: Sequence[str] | None = None) -> ExitCode:

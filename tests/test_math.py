@@ -49,7 +49,7 @@ def test_invalid_calls(source: str, column: int) -> None:
     assert exc.value.column == column
 
 
-@pytest.mark.parametrize("source", ["log(0)", "sqrt(-1)", "sin((-1)^.5)"])
+@pytest.mark.parametrize("source", ["log(0)", "sqrt(-1)", "sin((-1)^.5)", "ans"])
 def test_domain(source: str) -> None:
     with pytest.raises(ValueError):
         calculate(source)

@@ -23,8 +23,9 @@ is `uv run python -m pycalc`. To use the shorter `pycalc` command, see
 ## Work at the prompt
 
 Run `uv run pycalc -i` or `make run`. Running `uv run pycalc` alone in a
-terminal prints usage guidance and exits with status 2. Each line in the
-interactive session is independent.
+terminal prints usage guidance and exits with status 2. Use `ans` to recall
+the most recent successful numeric result, for example `sqrt(ans)`. Errors
+and inspection commands leave that result unchanged. Each session starts fresh.
 After a calculation error, you can correct the expression and continue.
 
 ```text

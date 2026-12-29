@@ -7,14 +7,18 @@ from .limits import MAX_INTEGER_BITS
 from .operators import BINARY_OPERATORS, UNARY_OPERATORS, Number
 
 
-def evaluate(node: Node) -> Number:
+def evaluate(node: Node, *, ans: Number | None = None) -> Number:
     match node:
         case LiteralNode(value):
             result = value
+        case NameNode("ans"):
+            if ans is None:
+                raise ValueError("ans requires a previous result in this session")
+            result = ans
         case NameNode(name):
             result = CONSTANTS[name]
         case CallNode(name, argument):
-            arg = evaluate(argument)
+            arg = evaluate(argument, ans=ans)
             if isinstance(arg, complex):
                 raise ValueError(f"{name} requires a real argument")
             try:
@@ -22,9 +26,11 @@ def evaluate(node: Node) -> Number:
             except ValueError as error:
                 raise ValueError(f"{name}: {error}") from error
         case UnaryNode(op, operand):
-            return UNARY_OPERATORS[op](evaluate(operand))
+            return UNARY_OPERATORS[op](evaluate(operand, ans=ans))
         case BinaryNode(op, left, right):
-            result = BINARY_OPERATORS[op](evaluate(left), evaluate(right))
+            result = BINARY_OPERATORS[op](
+                evaluate(left, ans=ans), evaluate(right, ans=ans)
+            )
         case _:
             assert_never(node)
     if isinstance(result, int):
