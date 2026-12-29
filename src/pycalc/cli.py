@@ -10,7 +10,7 @@ from .version import PROGRAM_NAME, VERSION_LABEL
 
 EXIT_SUCCESS: Final = 0
 EXIT_ERROR: Final = 1
-_SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(+\s]")
+_SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(\[{+\s]")
 
 
 def run_expression(source: str) -> int:

@@ -1,14 +1,17 @@
 # Expression syntax and precedence
 
 Use integers (`42`), decimals (`.5`, `2.`), or scientific notation (`1.5e-3`).
-Whitespace between tokens is optional. Use parentheses to group expressions
-and write multiplication explicitly, as in `2 * (3 + 4)`.
+Whitespace between tokens is optional. Parentheses `()`, square brackets `[]`,
+and braces `{}` all group expressions the same way. You can nest them in any
+order as long as each closing bracket matches the innermost open bracket.
+Write multiplication explicitly, as in `2 * [3 + 4]`.
 
 ## How expressions group
 
 | Expression | Grouping | Result |
 | --- | --- | --- |
 | `2 + 3 * 4` | `2 + (3 * 4)` | `14` |
+| `([4+2]-8)*9` | `((4+2)-8)*9` | `-18` |
 | `8 / 4 / 2` | `(8 / 4) / 2` | `1.0` |
 | `5 - 3 - 1` | `(5 - 3) - 1` | `1` |
 | `2^3**2` | `2^(3**2)` | `512` |
@@ -33,6 +36,7 @@ complex results, even though the input syntax has no complex literals.
 | Input | Try instead | Reason |
 | --- | --- | --- |
 | `2(3 + 4)` | `2 * (3 + 4)` | Multiplication requires an operator |
+| `([4 + 2)]` | `([4 + 2])` | Close the square bracket first |
 | `1,000` | `1000` | Number separators are unsupported |
 | `sqrt(9)` | `9 ** .5` | The grammar has no function calls |
 | `2 **` | `2 ** 3` | A binary operator needs a right operand |

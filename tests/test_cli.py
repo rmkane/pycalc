@@ -117,3 +117,10 @@ def test_multiline_diagnostic(
 def test_deep_expression(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["+" * (sys.getrecursionlimit() + 1) + "1"]) == 1
     assert "too deeply nested" in capsys.readouterr().err
+
+
+def test_mismatched_brackets(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["([4+2)-8]*9"]) == 1
+    assert capsys.readouterr().err == (
+        "Error: expected ']' but got ')' at line 1, column 6\n([4+2)-8]*9\n     ^\n"
+    )

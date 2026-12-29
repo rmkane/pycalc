@@ -31,7 +31,7 @@ Choose a nonzero divisor.
 
 | Exception | Example cause |
 | --- | --- |
-| `ExpressionError` | Empty input, an unexpected token, or a missing parenthesis |
+| `ExpressionError` | Empty input, an unexpected token, or mismatched brackets |
 | `ArithmeticError` | Division by zero or floating-point overflow during a power |
 | `RecursionError` | Deeply nested input or a very deep expression tree |
 

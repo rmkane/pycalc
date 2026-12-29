@@ -26,7 +26,7 @@ BinaryNode("+")
 
 [The evaluator](../src/pycalc/evaluator.py) evaluates the two children of
 each binary node before applying its operator. Multiplication produces
-`12`, then addition produces `14`. Parentheses change the tree shape without
+`12`, then addition produces `14`. Grouping brackets change the tree shape without
 requiring a separate node type.
 
 ## Parsing and precedence
@@ -39,7 +39,7 @@ rejects leftover tokens so an input like `2 3` cannot silently produce `2`.
   products from left to right.
 - `parse_unary` handles leading signs. `parse_power` parses its right operand
   through `parse_unary`, allowing signed exponents and right-associative powers.
-- `parse_primary` reads a number or recurses into a parenthesized expression.
+- `parse_primary` reads a number or recurses into a group inside `()`, `[]`, or `{}`.
 
 [`ast.py`](../src/pycalc/ast.py) defines frozen, slotted nodes.
 [`operators.py`](../src/pycalc/operators.py) holds numeric and operator types,

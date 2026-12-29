@@ -1,6 +1,7 @@
 import re
 from collections.abc import Callable, Container
-from typing import TypeGuard
+from types import MappingProxyType
+from typing import Final, TypeGuard
 
 from .ast import BinaryNode, LiteralNode, Node, UnaryNode
 from .errors import ParseError
@@ -16,6 +17,8 @@ from .tokenizer import NUMBER_PATTERN, Tokens
 type ParseResult = tuple[Node, int]
 type Parser = Callable[[Tokens, int], ParseResult]
 
+GROUPING_PAIRS: Final = MappingProxyType({"(": ")", "[": "]", "{": "}"})
+
 
 def is_operator[T: str](token: str, operators: Container[T]) -> TypeGuard[T]:
     return token in operators
@@ -27,10 +30,13 @@ def peek(tokens: Tokens, pos: int) -> str:
 
 def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
     token = peek(tokens, pos)
-    if token == "(":
+    if token in GROUPING_PAIRS:
+        expected = GROUPING_PAIRS[token]
         node, pos = parse_expression(tokens, pos + 1)
-        if peek(tokens, pos) != ")":
-            raise ParseError("expected ')'", pos)
+        actual = peek(tokens, pos)
+        if actual != expected:
+            detail = f" but got {actual!r}" if actual else ""
+            raise ParseError(f"expected {expected!r}{detail}", pos)
         return node, pos + 1
     if re.fullmatch(NUMBER_PATTERN, token):
         try:
@@ -38,9 +44,8 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
         except ValueError as error:
             raise ParseError("integer literal is too long", pos) from error
         return LiteralNode(value), pos + 1
-    if not token:
-        raise ParseError("expected a number or '('", pos)
-    raise ParseError(f"expected a number or '(', got {token!r}", pos)
+    detail = f", got {token!r}" if token else ""
+    raise ParseError(f"expected a number or opening bracket{detail}", pos)
 
 
 def parse_power(tokens: Tokens, pos: int) -> ParseResult:
@@ -85,9 +90,9 @@ def parse(tokens: Tokens) -> Node:
     node, pos = parse_expression(tokens, 0)
     if pos != len(tokens):
         token = tokens[pos]
-        if token == ")":
-            raise ParseError("unmatched ')'", pos)
-        if token == "(" or re.fullmatch(NUMBER_PATTERN, token):
+        if token in GROUPING_PAIRS.values():
+            raise ParseError(f"unmatched {token!r}", pos)
+        if token in GROUPING_PAIRS or re.fullmatch(NUMBER_PATTERN, token):
             raise ParseError(f"expected an operator before {token!r}", pos)
         raise ParseError(f"unexpected token {token!r}", pos)
     return node

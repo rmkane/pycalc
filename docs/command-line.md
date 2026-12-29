@@ -3,7 +3,7 @@
 ## Evaluate one expression
 
 Run commands from the project root. Quote the expression so the shell passes
-parentheses and multiplication signs through to pycalc.
+brackets and multiplication signs through to pycalc.
 If Zsh reports `no matches found: 3*2`, use `uv run pycalc '3*2'`.
 Without quotes, the shell treats `*` as a filename wildcard.
 
@@ -76,7 +76,7 @@ See [Expression syntax](expressions.md) for supported input and common mistakes.
 For example, `uv run pycalc '2 + * 3'` writes this diagnostic to standard error.
 
 ```text
-Error: expected a number or '(', got '*' at line 1, column 5
+Error: expected a number or opening bracket, got '*' at line 1, column 5
 2 + * 3
     ^
 ```

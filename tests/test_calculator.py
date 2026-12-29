@@ -9,6 +9,8 @@ from pycalc import ExpressionError, Number, calculate
     ("source", "expected"),
     [
         ("2 + 3 * 4", 14),
+        ("([4+2]-8)*9", -18),
+        ("[2 + 3] ** 2", 25),
         ("(2 + 3) * 4", 20),
         ("8 / 4 / 2", 1),
         ("5 - 3 - 1", 1),
@@ -57,3 +59,9 @@ def test_oversized_integer() -> None:
     with pytest.raises(ExpressionError, match="integer literal is too long") as exc:
         calculate("1 + " + "9" * (limit + 1))
     assert exc.value.column == 5
+
+
+@pytest.mark.parametrize("source", ["[]", "{}", "[2", "{4]", "1}", "2[3]", "[2]{3}"])
+def test_invalid_grouping(source: str) -> None:
+    with pytest.raises(ExpressionError):
+        calculate(source)
