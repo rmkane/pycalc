@@ -1,9 +1,16 @@
 import argparse
+import re
 import sys
 from collections.abc import Sequence
+from typing import Final
 
 from . import calculate
 from .repl import run_repl
+
+PROGRAM_NAME: Final = "pycalc"
+EXIT_SUCCESS: Final = 0
+EXIT_ERROR: Final = 1
+_SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(+\s]")
 
 
 def run_expression(source: str) -> int:
@@ -11,13 +18,14 @@ def run_expression(source: str) -> int:
         print(calculate(source))
     except (ValueError, ArithmeticError, RecursionError) as error:
         print(f"Error: {error}", file=sys.stderr)
-        return 1
-    return 0
+        return EXIT_ERROR
+    return EXIT_SUCCESS
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="pycalc",
+        prog=PROGRAM_NAME,
+        allow_abbrev=False,
         description="Evaluate an expression or start an interactive calculator.",
         epilog='Example: pycalc "2 * (3 + 4)"',
     )
@@ -30,17 +38,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def normalize_args(args: Sequence[str]) -> list[str]:
+    # Whitespace is ignored by the tokenizer and protects signed operands
+    # from argparse option handling, including in split expressions.
+    return [" " + arg if _SIGNED_OPERAND.match(arg) else arg for arg in args]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
-    args = list(sys.argv[1:] if argv is None else argv)
-    # Keep expressions like "-2^2" from being parsed as options.
-    if (
-        args
-        and args[0].startswith("-")
-        and args[0] not in ("-h", "--help", "-i", "--interactive", "--")
-    ):
-        args.insert(0, "--")
-    options = parser.parse_args(args)
+    args = sys.argv[1:] if argv is None else argv
+    options = parser.parse_args(normalize_args(args))
     if options.expression:
         if options.interactive:
             parser.error("--interactive cannot be combined with an expression")

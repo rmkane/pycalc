@@ -1,10 +1,17 @@
 import re
+from typing import Final
 
-Tokens = tuple[str, ...]
+from .operators import BINARY_OPERATORS
 
-NUMBER = r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
-TOKEN = re.compile(rf"{NUMBER}|\*\*|[+\-*/^()]|\S")
+type Tokens = tuple[str, ...]
+
+NUMBER_PATTERN: Final = r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+# Match longer operators first, then preserve unknown characters for the parser.
+_OPERATOR_PATTERN: Final = "|".join(
+    re.escape(op) for op in sorted(BINARY_OPERATORS, key=len, reverse=True)
+)
+TOKEN_PATTERN: Final = re.compile(rf"{NUMBER_PATTERN}|{_OPERATOR_PATTERN}|\S")
 
 
 def tokenize(source: str) -> Tokens:
-    return tuple(TOKEN.findall(source))
+    return tuple(TOKEN_PATTERN.findall(source))

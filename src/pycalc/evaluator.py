@@ -1,21 +1,5 @@
-import operator
-from collections.abc import Callable
-
-from .ast import BinaryNode, BinaryOp, LiteralNode, Node, Number, UnaryNode, UnaryOp
-
-UNARY_OPERATORS: dict[UnaryOp, Callable[[Number], Number]] = {
-    "+": operator.pos,
-    "-": operator.neg,
-}
-
-BINARY_OPERATORS: dict[BinaryOp, Callable[[Number, Number], Number]] = {
-    "+": operator.add,
-    "-": operator.sub,
-    "*": operator.mul,
-    "/": operator.truediv,
-    "^": operator.pow,
-    "**": operator.pow,
-}
+from .ast import BinaryNode, LiteralNode, Node, UnaryNode
+from .operators import BINARY_OPERATORS, UNARY_OPERATORS, Number
 
 
 def evaluate(node: Node) -> Number:

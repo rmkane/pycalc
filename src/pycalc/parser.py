@@ -1,12 +1,23 @@
 import re
-from collections.abc import Callable
-from typing import cast
+from collections.abc import Callable, Container
+from typing import TypeGuard
 
-from .ast import BinaryNode, BinaryOp, LiteralNode, Node, UnaryNode, UnaryOp
-from .tokenizer import NUMBER, Tokens
+from .ast import BinaryNode, LiteralNode, Node, UnaryNode
+from .operators import (
+    ADDITIVE_OPS,
+    MULTIPLICATIVE_OPS,
+    POWER_OPS,
+    UNARY_OPERATORS,
+    BinaryOp,
+)
+from .tokenizer import NUMBER_PATTERN, Tokens
 
-ParseResult = tuple[Node, int]
-Parser = Callable[[Tokens, int], ParseResult]
+type ParseResult = tuple[Node, int]
+type Parser = Callable[[Tokens, int], ParseResult]
+
+
+def is_operator[T: str](token: str, operators: Container[T]) -> TypeGuard[T]:
+    return token in operators
 
 
 def peek(tokens: Tokens, pos: int) -> str:
@@ -20,7 +31,7 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
         if peek(tokens, pos) != ")":
             raise ValueError("Expected closing parenthesis")
         return node, pos + 1
-    if re.fullmatch(NUMBER, token):
+    if re.fullmatch(NUMBER_PATTERN, token):
         value = float(token) if any(c in token for c in ".eE") else int(token)
         return LiteralNode(value), pos + 1
     raise ValueError(f"Expected number or parenthesis, got {token!r}")
@@ -29,17 +40,17 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
 def parse_power(tokens: Tokens, pos: int) -> ParseResult:
     left, pos = parse_primary(tokens, pos)
     op = peek(tokens, pos)
-    if op == "^" or op == "**":
+    if is_operator(op, POWER_OPS):
         right, pos = parse_unary(tokens, pos + 1)
-        return BinaryNode(cast(BinaryOp, op), left, right), pos
+        return BinaryNode(op, left, right), pos
     return left, pos
 
 
 def parse_unary(tokens: Tokens, pos: int) -> ParseResult:
     op = peek(tokens, pos)
-    if op == "+" or op == "-":
+    if is_operator(op, UNARY_OPERATORS):
         operand, pos = parse_unary(tokens, pos + 1)
-        return UnaryNode(cast(UnaryOp, op), operand), pos
+        return UnaryNode(op, operand), pos
     return parse_power(tokens, pos)
 
 
@@ -50,18 +61,18 @@ def parse_chain(
     operators: tuple[BinaryOp, ...],
 ) -> ParseResult:
     left, pos = operand(tokens, pos)
-    while (op := peek(tokens, pos)) in operators:
+    while is_operator(op := peek(tokens, pos), operators):
         right, pos = operand(tokens, pos + 1)
-        left = BinaryNode(cast(BinaryOp, op), left, right)
+        left = BinaryNode(op, left, right)
     return left, pos
 
 
 def parse_term(tokens: Tokens, pos: int) -> ParseResult:
-    return parse_chain(tokens, pos, parse_unary, ("*", "/"))
+    return parse_chain(tokens, pos, parse_unary, MULTIPLICATIVE_OPS)
 
 
 def parse_expression(tokens: Tokens, pos: int) -> ParseResult:
-    return parse_chain(tokens, pos, parse_term, ("+", "-"))
+    return parse_chain(tokens, pos, parse_term, ADDITIVE_OPS)
 
 
 def parse(tokens: Tokens) -> Node:

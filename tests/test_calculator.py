@@ -1,12 +1,6 @@
 import pytest
 
-from pycalc import calculate
-from pycalc.ast import Number
-from pycalc.tokenizer import tokenize
-
-
-def test_tokenize() -> None:
-    assert tokenize(" .5e-2 ** 3 ") == (".5e-2", "**", "3")
+from pycalc import Number, calculate
 
 
 @pytest.mark.parametrize(

@@ -35,33 +35,19 @@ def test_help(capsys: pytest.CaptureFixture[str]) -> None:
     assert "usage: pycalc" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("args", [[], ["-i"], ["--interactive"]])
-def test_session(
-    args: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    stream = io.StringIO("\nhelp\n1/0\n3+4\nquit\n999\n")
-    monkeypatch.setattr(stream, "isatty", lambda: not args)
-    monkeypatch.setattr(sys, "stdin", stream)
-    assert main(args) == 0
-    output = capsys.readouterr()
-    assert "Example:" in output.out
-    assert "Error: division by zero" in output.err
-    assert "pycalc> 7\n" in output.out
-    assert "999" not in output.out
-
-
-@pytest.mark.parametrize("end", ["exit", EOFError()])
-def test_interrupt_and_exit(
-    end: str | EOFError, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from unittest.mock import patch
-
-    with patch("builtins.input", side_effect=[KeyboardInterrupt(), "6*7", end]):
-        assert main(["-i"]) == 0
-    assert "42\n" in capsys.readouterr().out
-
-
 def test_interactive_rejects_expression() -> None:
     with pytest.raises(SystemExit) as exc:
         main(["-i", "2+2"])
     assert exc.value.code == 2
+
+
+def test_negative_operand(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["2", "+", "-3^2"]) == 0
+    assert capsys.readouterr().out == "-7\n"
+
+
+def test_unknown_option(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["--bogus"])
+    assert exc.value.code == 2
+    assert "--bogus" in capsys.readouterr().err

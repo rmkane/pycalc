@@ -35,10 +35,13 @@ install-hooks: ## Install the Git pre-commit hook
 
 ##@ Development
 
-.PHONY: run format
+.PHONY: run calc format
 
-run: ## Start the calculator or evaluate ARGS
-	@set -f; uv run pycalc $(ARGS)
+run: ## Start the calculator
+	@uv run pycalc
+
+calc: ## Evaluate a single expression from EXPR
+	@uv run pycalc -- "$$EXPR"
 
 format: ## Format Python files with Ruff
 	@printf "$(YELLOW)==>$(RESET) Formatting Python files\n"
@@ -48,9 +51,9 @@ format: ## Format Python files with Ruff
 
 .PHONY: check format-check typecheck lint test
 
-check: install typecheck lint test ## Run type checks, lint, and tests
+check: format-check typecheck lint test ## Check formatting, types, lint, and tests
 
-format-check: ## Check Python formatting
+format-check: install ## Check Python formatting
 	@printf "$(GREEN)==>$(RESET) Checking formatting\n"
 	uv run ruff format --check .
 

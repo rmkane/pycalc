@@ -63,9 +63,8 @@ def test_install_hooks_preserves_existing_hooks(hook_repo: Path, existing: str) 
 @pytest.mark.parametrize(
     ("failure", "calls", "returncode"),
     [
-        ("none", ["format-check", "check"], 0),
-        ("format-check", ["format-check"], 1),
-        ("check", ["format-check", "check"], 1),
+        ("none", ["check"], 0),
+        ("check", ["check"], 1),
     ],
 )
 def test_pre_commit_runs_checks(

@@ -1,29 +1,27 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
 
-Number = int | float | complex
-UnaryOp = Literal["+", "-"]
-BinaryOp = Literal["+", "-", "*", "/", "^", "**"]
+from .operators import BinaryOp, UnaryOp
+from .operators import Number as Number
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class LiteralNode:
     value: Number
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class UnaryNode:
     op: UnaryOp
     operand: Node
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class BinaryNode:
     op: BinaryOp
     left: Node
     right: Node
 
 
-Node = LiteralNode | UnaryNode | BinaryNode
+type Node = LiteralNode | UnaryNode | BinaryNode

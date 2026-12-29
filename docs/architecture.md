@@ -22,5 +22,8 @@ Python callers can use `from pycalc import calculate`. The function in
 3. `evaluator.py` walks the tree and applies Python arithmetic operators.
    Both `^` and `**` mean exponentiation.
 
-Run `make check` for type checks, lint, and tests. The optional pre-commit
-hook also checks formatting.
+`operators.py` defines the operator types, precedence groups, and read-only
+function mappings shared by the tokenizer, parser, and evaluator.
+
+Run `make check` for formatting, type checks, lint, and tests. CI and the
+optional pre-commit hook run the same target.

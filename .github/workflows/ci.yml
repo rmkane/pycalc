@@ -15,7 +15,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Install project Python
         run: uv python install
-      - name: Check formatting
-        run: make format-check
-      - name: Run type checks, lint, and tests
+      - name: Run project checks
         run: make check
