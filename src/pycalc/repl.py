@@ -2,6 +2,7 @@ from collections.abc import Callable
 from typing import Final
 
 from .exit_codes import ExitCode
+from .functions import CONSTANTS, FUNCTIONS
 from .history import session_history
 from .operators import Number
 from .version import PROGRAM_NAME, VERSION_LABEL
@@ -12,7 +13,8 @@ HELP_COMMAND: Final = "help"
 WELCOME_MESSAGE: Final = "Type 'help' for help or 'exit' to quit."
 HELP_TEXT: Final = (
     "Use +, -, *, /, //, %, ^ or **. Group with (), [] or {}.\n"
-    "Constants: pi, e, tau. Functions: sqrt, sin, cos, log. Previous result: ans.\n"
+    f"Constants: {', '.join(CONSTANTS)}. Previous result: ans.\n"
+    f"Functions: {', '.join(FUNCTIONS)}.\n"
     "Example: (2 + 3) ** 2\n"
     "Type exit or quit, or press Ctrl+D to leave."
 )

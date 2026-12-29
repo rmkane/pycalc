@@ -47,6 +47,8 @@ def _call(name: str, argument: Number) -> Number:
         return FUNCTIONS[name](argument)
     except ValueError as error:
         raise ValueError(f"{name}: {error}") from error
+    except OverflowError as error:
+        raise OverflowError(f"{name}: value is too large for a float") from error
 
 
 def _check_result(result: Number) -> Number:

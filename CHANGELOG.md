@@ -19,6 +19,7 @@
 - Save results or ASTs with `-o FILE` and use `-` for standard input or output.
 - Include a `py.typed` marker for Python type checkers.
 - Evaluate `pi`, `e`, `tau`, `sqrt`, `sin`, `cos`, and `log`.
+- Evaluate `abs`, `cbrt`, `exp`, `log10`, `tan`, `asin`, `acos`, and `atan`.
 - Reuse the previous result in the REPL with `ans`.
 - Recall REPL input across terminal sessions. Set `PYCALC_HISTORY` to move
   or disable the history file.

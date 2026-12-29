@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from pycalc.cli import main
+from pycalc.functions import CONSTANTS, FUNCTIONS
 
 
 @pytest.mark.parametrize("args", [["-i"], ["--interactive"]])
@@ -18,6 +19,7 @@ def test_session(
     output = capsys.readouterr()
     assert output.out.splitlines()[0] == f"pycalc {version('pycalc')}"
     assert "Example:" in output.out
+    assert all(name in output.out for name in (*CONSTANTS, *FUNCTIONS))
     assert "Error: division by zero" in output.err
     assert "pycalc> 7\n" in output.out
     assert "999" not in output.out

@@ -51,7 +51,8 @@ calculations use binary floating point. For example, `0.1 + 0.2` returns
 `0.30000000000000004`. Results are always real numbers.
 
 A fractional power of a negative number, such as `(-1)^0.5`, is an error. This
-includes `(-8)^(1/3)`, because `1 / 3` is a rounded decimal.
+includes `(-8)^(1/3)`, because `1 / 3` is a rounded decimal. Use
+[`cbrt(-8)`](math-functions.md) for a real cube root.
 
 ## Common mistakes
 

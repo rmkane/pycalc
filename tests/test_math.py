@@ -22,6 +22,13 @@ from pycalc.tokenizer import tokenize
         ("-sqrt(4)", -2),
         ("sqrt(sqrt(16))", 2),
         ("1e3 + e", 1000 + math.e),
+        ("cbrt(-8)", -2),
+        ("exp(1)", math.e),
+        ("log10(1000)", 3),
+        ("tan(pi/4)", 1),
+        ("asin(1)", math.pi / 2),
+        ("acos(-1)", math.pi),
+        ("atan(1)", math.pi / 4),
     ],
 )
 def test_math(source: str, expected: float) -> None:
@@ -49,9 +56,20 @@ def test_invalid_calls(source: str, column: int) -> None:
     assert exc.value.column == column
 
 
-@pytest.mark.parametrize("source", ["log(0)", "sqrt(-1)", "ans"])
+@pytest.mark.parametrize("source", ["log(0)", "sqrt(-1)", "asin(2)", "log10(0)", "ans"])
 def test_domain(source: str) -> None:
     with pytest.raises(ValueError):
+        calculate(source)
+
+
+def test_abs_preserves_integers() -> None:
+    result = calculate("abs(-3)")
+    assert result == 3 and isinstance(result, int)
+
+
+@pytest.mark.parametrize("source", ["exp(1000)", "sin(10^400)"])
+def test_function_overflow(source: str) -> None:
+    with pytest.raises(OverflowError, match="too large for a float"):
         calculate(source)
 
 
@@ -70,7 +88,12 @@ def test_call_ast() -> None:
 
 
 @pytest.mark.parametrize(
-    ("source", "expected"), [("-sqrt(4)", "-2.0\n"), ("-pi + pi", "0.0\n")]
+    ("source", "expected"),
+    [
+        ("-sqrt(4)", "-2.0\n"),
+        ("-pi + pi", "0.0\n"),
+        ("-exp(0)", "-1.0\n"),
+    ],
 )
 def test_signed_name_argument(
     source: str, expected: str, capsys: pytest.CaptureFixture[str]
