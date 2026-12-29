@@ -1,7 +1,7 @@
 # Architecture
 
 The public [Python API](python-api.md) connects three functions in
-[`src/pycalc/__init__.py`](../src/pycalc/__init__.py).
+[`src/pycalc/calculator.py`](../src/pycalc/calculator.py).
 
 ```python
 def calculate(source: str) -> Number:
@@ -61,7 +61,7 @@ calculation, while a one-shot invocation returns the failure status.
 ## Syntax diagnostics
 
 The parser raises `ParseError` with the index of the offending token.
-On failure, `calculate` asks the tokenizer to locate that token in the original
+On failure, `parse_source` asks the tokenizer to locate that token in the original
 source. This keeps whitespace out of the syntax tree and avoids storing
 offsets for successful calculations. The public [Python API](python-api.md)
 raises `ExpressionError`. The CLI renders the source line and caret for both

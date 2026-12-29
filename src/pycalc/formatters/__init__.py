@@ -2,9 +2,10 @@ from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Final
 
-from ..ast import LiteralNode, Node, UnaryNode, format_tree
+from ..ast import LiteralNode, Node, UnaryNode
 from .graph import format_dot, format_mermaid
 from .structured import format_json, format_xml, format_yaml
+from .tree import format_tree
 
 
 def format_sexpr(node: Node) -> str:
