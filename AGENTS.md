@@ -43,8 +43,8 @@
 
 ## Git
 
-- Branch from `develop` and open pull requests into it. Do not commit directly to
-  `develop` or `main`, except to fast-forward `main` during a release.
+- Branch from `develop` and open pull requests into it. Commit directly to `main`
+  only to prepare a release, following `docs/releasing.md`.
 - Rebase on `develop` instead of merging it. Keep history linear.
 - Update `docs/repository-settings.md` when CI job names or GitHub rules change.
 - Commit only when asked; keep commits small and focused.

@@ -28,7 +28,7 @@ an existing executable hook.
 ## Branches and pull requests
 
 `develop` is the default branch and accepts changes only through pull requests.
-`main` holds released code and changes only during a [release](releasing.md).
+`main` holds released code. Releases are [prepared and tagged](releasing.md) there.
 Both keep a linear history without merge commits.
 
 ```sh

@@ -9,7 +9,7 @@ and the [release steps](releasing.md).
 | Branch | Purpose |
 | --- | --- |
 | `develop` | Default branch. Pull requests merge here. |
-| `main` | Released code. It moves forward to match `develop` at each release. |
+| `main` | Released code. Releases are prepared and tagged here. |
 | `coverage-badge` | Coverage data written by CI. Do not edit it by hand. |
 
 Making `develop` the default means new pull requests target it, `Closes #12`
@@ -19,8 +19,7 @@ closes an issue on merge, and Dependabot reads its configuration from there.
 
 Find these under **Settings > Rules > Rulesets**. Each ruleset names its branch
 directly instead of targeting the default branch, so changing the default does
-not move the protection. The bypass lists are empty, so the rules also apply to
-the repository owner.
+not move the protection.
 
 | Rule | `develop` | `main` |
 | --- | --- | --- |
@@ -31,10 +30,17 @@ the repository owner.
 | Allowed merge method | Rebase | Not applicable |
 | Require status checks | Yes | No |
 | Require branches to be up to date | Yes | No |
+| Bypass list | Repository admin | Empty |
 
-`main` does not require a pull request because GitHub gives rebased commits new
-hashes. That would make `main` and `develop` diverge. Releases push the same
-commits to `main` with a fast-forward merge instead.
+### Release bypass
+
+A release commit is made on `main` and must reach `develop` unchanged. A pull
+request cannot do that, because GitHub gives rebased commits new hashes and the
+branches would diverge. The admin bypass on `develop` allows the direct push in
+the [release steps](releasing.md#prepare-the-version).
+
+Use the bypass only for that push. It skips every rule on `develop`, so a
+mistaken direct push or force push would also succeed.
 
 ## Required checks
 
