@@ -70,7 +70,8 @@ gh release edit v0.2.0 --draft=false
 
 If a step fails after the tag is pushed, run `make release` again before
 changing the project version. It skips tagging and resumes from any branch.
-Delete an unwanted draft before drafting it again.
+It stops if the version already has a
+draft or published release, so delete an unwanted draft first.
 
 Do not move a published tag. If the release itself is wrong, fix the problem
 and release a new patch version.

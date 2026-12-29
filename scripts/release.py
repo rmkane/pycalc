@@ -91,10 +91,24 @@ def project_version() -> str:
     return str(project["project"]["version"])
 
 
+def release_status(tag: str) -> str:
+    """Return "draft", "published", or an empty string if there is no release."""
+    status = 'if .isDraft then "draft" else "published" end'
+    return capture(
+        *("gh", "release", "list", "--limit", "100", "--json", "tagName,isDraft"),
+        *("--jq", f'.[] | select(.tagName == "{tag}") | {status}'),
+    )
+
+
 def draft() -> None:
     """Tag the version if needed, then draft its release."""
     version = project_version()
     tag = f"v{version}"
+    status = release_status(tag)
+    if status == "published":
+        raise SystemExit(f"{tag} is already published. Bump the version first")
+    if status:
+        raise SystemExit(f"{tag} already has a draft. Publish or delete it first")
     if not capture("git", "ls-remote", "origin", f"refs/tags/{tag}"):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         release_notes(changelog, version)
@@ -109,9 +123,11 @@ def draft() -> None:
 def publish() -> None:
     """Make the reviewed draft public."""
     tag = f"v{project_version()}"
-    query = ("--json", "isDraft", "--jq", ".isDraft")
-    if capture("gh", "release", "view", tag, *query) != "true":
+    status = release_status(tag)
+    if status == "published":
         raise SystemExit(f"{tag} is already published")
+    if not status:
+        raise SystemExit(f"{tag} has no draft. Run make release first")
     run("gh", "release", "edit", tag, "--draft=false")
     print(f"Published {tag}")
 

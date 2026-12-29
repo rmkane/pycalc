@@ -90,18 +90,35 @@ def test_declining_does_not_tag(
     assert not commands
 
 
-@pytest.mark.parametrize("draft", ["true", "false"])
-def test_publish_only_drafts(
-    release: ModuleType, monkeypatch: pytest.MonkeyPatch, draft: str
+@pytest.mark.parametrize(
+    ("action", "status", "message"),
+    [
+        ("draft", "published", "already published"),
+        ("draft", "draft", "already has a draft"),
+        ("publish", "published", "already published"),
+        ("publish", "", "has no draft"),
+    ],
+)
+def test_refuse_wrong_release_status(
+    release: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    action: str,
+    status: str,
+    message: str,
 ) -> None:
     commands: list[tuple[str, ...]] = []
     monkeypatch.setattr(release, "project_version", lambda: "9.9.9")
-    monkeypatch.setattr(release, "capture", lambda *command: draft)
+    monkeypatch.setattr(release, "release_status", lambda tag: status)
     monkeypatch.setattr(release, "run", lambda *command: commands.append(command))
-    if draft == "true":
-        release.publish()
-        assert commands == [("gh", "release", "edit", "v9.9.9", "--draft=false")]
-        return
-    with pytest.raises(SystemExit, match="already published"):
-        release.publish()
+    with pytest.raises(SystemExit, match=message):
+        getattr(release, action)()
     assert not commands
+
+
+def test_publish_draft(release: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    commands: list[tuple[str, ...]] = []
+    monkeypatch.setattr(release, "project_version", lambda: "9.9.9")
+    monkeypatch.setattr(release, "release_status", lambda tag: "draft")
+    monkeypatch.setattr(release, "run", lambda *command: commands.append(command))
+    release.publish()
+    assert commands == [("gh", "release", "edit", "v9.9.9", "--draft=false")]
