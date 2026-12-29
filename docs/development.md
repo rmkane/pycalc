@@ -104,10 +104,19 @@ under a dated version heading and leave an empty Unreleased section above it.
 Run `make check` and `make build`, then include the updated `pyproject.toml`,
 `uv.lock`, and changelog in the release commit.
 
+## Standalone installation
+
+Run `make install-cli` to install an editable copy with `uv tool install`.
+The tool uses a separate environment and continues to reference this checkout.
+Use `uv tool update-shell` if the tool directory is missing from your PATH.
+Run `make uninstall-cli` to remove the tool.
+
 ## Additional checks
 
 - `make docs-check` runs the documentation tests for local links, section
   anchors, the README index, and Python examples. These run in `make check` too.
+- `make dist-check` builds the distributions, checks the package metadata and
+  typing markers, and exercises the wheel outside the source tree.
 
 Hypothesis checks division identities and generates malformed input. Subprocess
 tests exercise the CLI with real pipes.

@@ -107,7 +107,18 @@ clean: ## Remove untracked build artifacts and tool caches
 		-o -path ./.pytest_cache -o -path ./.ruff_cache -o -path ./htmlcov \) \
 		-prune -exec find {} -depth -type d -empty -delete \;
 
-.PHONY: docs-check
+##@ Tools
+
+.PHONY: install-cli uninstall-cli docs-check dist-check
+
+install-cli: ## Install the editable CLI in an isolated uv tool environment
+	uv tool install --editable .
+
+uninstall-cli: ## Remove the pycalc tool installed by uv
+	uv tool uninstall pycalc
 
 docs-check: ## Check local Markdown links and run Python examples
 	uv run --locked pytest tests/test_docs.py
+
+dist-check: build ## Check package metadata and the installed wheel
+	uv run --locked python scripts/check_dist.py

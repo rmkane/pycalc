@@ -17,6 +17,7 @@
 - Inspect the expression tree without evaluating it using `--ast` or `parse_source`.
 - Export ASTs as JSON, YAML, XML, Graphviz DOT, Mermaid, or S-expressions.
 - Save results or ASTs with `-o FILE` and use `-` for standard input or output.
+- Include a `py.typed` marker for Python type checkers.
 
 ### Changed
 
