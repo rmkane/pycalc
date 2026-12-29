@@ -37,7 +37,7 @@ pycalc> exit
 
 | Input | Action |
 | --- | --- |
-| `help` | Show operators and an example |
+| `help` | Show operators, functions, and an example |
 | Up or Down | Recall session history when Python provides `readline` |
 | Ctrl+C | Cancel the current input |
 | `exit`, `quit`, or Ctrl+D at an empty prompt | End the session |
@@ -165,3 +165,6 @@ JSON, YAML, and XML share the same fields. A literal has `type` and `value`.
 A unary node has `type`, `operator`, and `operand`. A binary node has `type`,
 `operator`, `left`, and `right`. JSON and YAML reject non-finite numbers.
 Both diagram formats label edges with the operand role.
+
+A named constant appears as a `name` node. A function call has type `call`
+and fields `name` and `argument`.

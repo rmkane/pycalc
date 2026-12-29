@@ -26,10 +26,10 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 
 - [Command line and interactive sessions](docs/command-line.md)
 - [Expression syntax and precedence](docs/expressions.md)
+- [Constants and functions](docs/math-functions.md)
 - [Python API](docs/python-api.md)
 - [Development and testing](docs/development.md)
 - [Architecture](docs/architecture.md)
-- [Proposed calculator enhancements](docs/enhancements.md)
 - [Changelog](CHANGELOG.md)
 
 <!-- References -->

@@ -39,7 +39,8 @@ rejects leftover tokens so an input like `2 3` cannot silently produce `2`.
   products from left to right.
 - `parse_unary` handles leading signs. `parse_power` parses its right operand
   through `parse_unary`, allowing signed exponents and right-associative powers.
-- `parse_primary` reads a number or recurses into a group inside `()`, `[]`, or `{}`.
+- `parse_primary` reads a number or name, delegates a function to `parse_call`,
+  or recurses into a group inside `()`, `[]`, or `{}`.
 
 [`ast.py`](../src/pycalc/ast.py) defines frozen, slotted nodes.
 [`operators.py`](../src/pycalc/operators.py) holds numeric and operator types,
@@ -74,3 +75,10 @@ the CLI passes that tree to `format_ast` in the `formatters` package.
 Structured formats share one mapping of node fields. DOT and Mermaid share
 a traversal that assigns distinct identifiers to each occurrence of a node.
 See [output formats](command-line.md#choose-an-output-format) for examples.
+
+## Names and calls
+
+The parser recognizes names and function calls as primary expressions.
+`NameNode` keeps a symbolic constant. `CallNode` holds a function name and its
+argument. The evaluator resolves [constants and functions](math-functions.md)
+through read-only mappings.

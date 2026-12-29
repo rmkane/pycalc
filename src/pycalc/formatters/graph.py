@@ -1,6 +1,6 @@
 from itertools import count
 
-from ..ast import BinaryNode, LiteralNode, Node
+from ..ast import BinaryNode, CallNode, LiteralNode, NameNode, Node
 
 
 def _diagram(root: Node, *, mermaid: bool) -> str:
@@ -9,13 +9,16 @@ def _diagram(root: Node, *, mermaid: bool) -> str:
 
     def visit(node: Node) -> str:
         name = f"n{next(ids)}"
-        label = repr(node.value) if isinstance(node, LiteralNode) else node.op
+        if isinstance(node, (NameNode, CallNode)):
+            label = node.name
+        else:
+            label = repr(node.value) if isinstance(node, LiteralNode) else node.op
         if mermaid:
             lines.append(f'    {name}["{label}"]')
         else:
             lines.append(f'    {name} [label="{label}"];')
 
-        if isinstance(node, LiteralNode):
+        if isinstance(node, (LiteralNode, NameNode)):
             return name
         if isinstance(node, BinaryNode):
             children: tuple[tuple[str, Node], ...] = (
@@ -23,7 +26,11 @@ def _diagram(root: Node, *, mermaid: bool) -> str:
                 ("right", node.right),
             )
         else:
-            children = (("operand", node.operand),)
+            children = (
+                (("argument", node.argument),)
+                if isinstance(node, CallNode)
+                else (("operand", node.operand),)
+            )
         for role, child in children:
             target = visit(child)
             if mermaid:

@@ -11,6 +11,7 @@ HELP_COMMAND: Final = "help"
 WELCOME_MESSAGE: Final = "Type 'help' for help or 'exit' to quit."
 HELP_TEXT: Final = (
     "Use +, -, *, /, //, %, ^ or **. Group with (), [] or {}.\n"
+    "Constants: pi, e, tau. Functions: sqrt, sin, cos, log.\n"
     "Example: (2 + 3) ** 2\n"
     "Type exit or quit, or press Ctrl+D to leave."
 )

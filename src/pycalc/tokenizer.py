@@ -10,7 +10,9 @@ NUMBER_PATTERN: Final = r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 _OPERATOR_PATTERN: Final = "|".join(
     re.escape(op) for op in sorted(BINARY_OPERATORS, key=len, reverse=True)
 )
-TOKEN_PATTERN: Final = re.compile(rf"{NUMBER_PATTERN}|{_OPERATOR_PATTERN}|\S")
+TOKEN_PATTERN: Final = re.compile(
+    rf"{NUMBER_PATTERN}|[A-Za-z_][A-Za-z_0-9]*|{_OPERATOR_PATTERN}|\S"
+)
 
 
 def tokenize(source: str) -> Tokens:

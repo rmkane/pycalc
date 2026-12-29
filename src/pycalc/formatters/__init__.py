@@ -2,7 +2,7 @@ from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Final
 
-from ..ast import LiteralNode, Node, UnaryNode
+from ..ast import CallNode, LiteralNode, NameNode, Node, UnaryNode
 from .graph import format_dot, format_mermaid
 from .structured import format_json, format_xml, format_yaml
 from .tree import format_tree
@@ -11,6 +11,10 @@ from .tree import format_tree
 def format_sexpr(node: Node) -> str:
     if isinstance(node, LiteralNode):
         return repr(node.value)
+    if isinstance(node, NameNode):
+        return node.name
+    if isinstance(node, CallNode):
+        return f"({node.name} {format_sexpr(node.argument)})"
     if isinstance(node, UnaryNode):
         return f"({node.op} {format_sexpr(node.operand)})"
     return f"({node.op} {format_sexpr(node.left)} {format_sexpr(node.right)})"

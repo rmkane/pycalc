@@ -24,7 +24,18 @@ class BinaryNode:
     right: Node
 
 
-type Node = LiteralNode | UnaryNode | BinaryNode
+@dataclass(frozen=True, slots=True)
+class NameNode:
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class CallNode:
+    name: str
+    argument: Node
+
+
+type Node = LiteralNode | UnaryNode | BinaryNode | NameNode | CallNode
 
 
 def format_tree(node: Node) -> str:

@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from typing import assert_never
 from xml.etree import ElementTree as ET
 
-from ..ast import BinaryNode, LiteralNode, Node, UnaryNode
+from ..ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
 
 type Fields = dict[str, str | int | float | Fields]
 
@@ -14,6 +14,10 @@ def _fields(node: Node) -> Fields:
             if isinstance(value, complex):
                 raise ValueError("structured output requires real literals")
             return {"type": "literal", "value": value}
+        case NameNode(name):
+            return {"type": "name", "name": name}
+        case CallNode(name, argument):
+            return {"type": "call", "name": name, "argument": _fields(argument)}
         case UnaryNode(op, operand):
             return {"type": "unary", "operator": op, "operand": _fields(operand)}
         case BinaryNode(op, left, right):

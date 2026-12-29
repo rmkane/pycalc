@@ -4,7 +4,8 @@ Use integers (`42`), decimals (`.5`, `2.`), or scientific notation (`1.5e-3`).
 Whitespace between tokens is optional. Parentheses `()`, square brackets `[]`,
 and braces `{}` all group expressions the same way. You can nest them in any
 order as long as each closing bracket matches the innermost open bracket.
-Write multiplication explicitly, as in `2 * [3 + 4]`.
+Write multiplication explicitly, as in `2 * [3 + 4]`. Expressions can also use
+[constants and functions](math-functions.md) such as `pi` and `sqrt(9)`.
 
 ## How expressions group
 
@@ -57,7 +58,7 @@ complex results, even though the input syntax has no complex literals.
 | `2(3 + 4)` | `2 * (3 + 4)` | Multiplication requires an operator |
 | `([4 + 2)]` | `([4 + 2])` | Close the square bracket first |
 | `1,000` | `1000` | Number separators are unsupported |
-| `sqrt(9)` | `9 ** .5` | The grammar has no function calls |
+| `2pi` | `2 * pi` | [Constants](math-functions.md) require explicit multiplication |
 | `2 **` | `2 ** 3` | A binary operator needs a right operand |
 
 Use these expressions at the [prompt](command-line.md) or through the

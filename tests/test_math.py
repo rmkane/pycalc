@@ -1,0 +1,79 @@
+import json
+import math
+
+import pytest
+
+from pycalc import ExpressionError, calculate, parse_source
+from pycalc.ast import CallNode, NameNode
+from pycalc.cli import main
+from pycalc.formatters import FORMATTERS, format_ast
+from pycalc.tokenizer import tokenize
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("pi", math.pi),
+        ("2*pi-tau", 0),
+        ("log(e)", 1),
+        ("cos(pi)", -1),
+        ("sin(pi/2)", 1),
+        ("sqrt(2+7)^2", 9),
+        ("-sqrt(4)", -2),
+        ("sqrt(sqrt(16))", 2),
+        ("1e3 + e", 1000 + math.e),
+    ],
+)
+def test_math(source: str, expected: float) -> None:
+    assert calculate(source) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("source", "column"),
+    [
+        (" PI", 2),
+        ("sqrt", 5),
+        ("sqrt()", 6),
+        ("sin(1,2)", 6),
+        ("log(1]", 6),
+        ("2e", 2),
+        ("2pi", 2),
+        ("pi(2)", 3),
+        ("x.y", 1),
+        ("__import__(1)", 1),
+    ],
+)
+def test_invalid_calls(source: str, column: int) -> None:
+    with pytest.raises(ExpressionError) as exc:
+        calculate(source)
+    assert exc.value.column == column
+
+
+@pytest.mark.parametrize("source", ["log(0)", "sqrt(-1)", "sin((-1)^.5)"])
+def test_domain(source: str) -> None:
+    with pytest.raises(ValueError):
+        calculate(source)
+
+
+def test_call_ast() -> None:
+    assert tokenize("1e3+log(e)") == ("1e3", "+", "log", "(", "e", ")")
+    node = parse_source("log(e)")
+    assert node == CallNode("log", NameNode("e"))
+    assert json.loads(format_ast(node, "json")) == {
+        "type": "call",
+        "name": "log",
+        "argument": {"type": "name", "name": "e"},
+    }
+    for name in FORMATTERS:
+        assert "log" in format_ast(node, name)
+    assert format_ast(node, "sexpr") == "(log e)"
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"), [("-sqrt(4)", "-2.0\n"), ("-pi + pi", "0.0\n")]
+)
+def test_signed_name_argument(
+    source: str, expected: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([source]) == 0
+    assert capsys.readouterr().out == expected

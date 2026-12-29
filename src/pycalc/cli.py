@@ -10,12 +10,14 @@ from typing import Final
 from . import ExpressionError, calculate, parse_source
 from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
+from .functions import CONSTANTS, FUNCTIONS
 from .limits import MAX_SOURCE_CHARS
 from .output import write_output
 from .repl import run_repl
 from .version import PROGRAM_NAME, VERSION_LABEL
 
-_SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(\[{+\s]")
+_NAMES: Final = "|".join((*CONSTANTS, *FUNCTIONS))
+_SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 
 
 def run_expression(

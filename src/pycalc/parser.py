@@ -3,8 +3,9 @@ from collections.abc import Callable, Container
 from types import MappingProxyType
 from typing import Final, TypeGuard
 
-from .ast import BinaryNode, LiteralNode, Node, UnaryNode
+from .ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
 from .errors import ParseError
+from .functions import CONSTANTS, FUNCTIONS
 from .operators import (
     ADDITIVE_OPS,
     MULTIPLICATIVE_OPS,
@@ -28,8 +29,29 @@ def peek(tokens: Tokens, pos: int) -> str:
     return tokens[pos] if pos < len(tokens) else ""
 
 
+def parse_call(tokens: Tokens, pos: int) -> ParseResult:
+    name = tokens[pos]
+    if peek(tokens, pos + 1) != "(":
+        raise ParseError(f"expected '(' after {name}", pos + 1)
+    if peek(tokens, pos + 2) in (")", ","):
+        raise ParseError(f"{name} requires one argument", pos + 2)
+    argument, end = parse_expression(tokens, pos + 2)
+    closing = peek(tokens, end)
+    if closing == ",":
+        raise ParseError(f"{name} takes only one argument", end)
+    if closing != ")":
+        raise ParseError(f"expected ')' after {name} argument", end)
+    return CallNode(name, argument), end + 1
+
+
 def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
     token = peek(tokens, pos)
+    if token in FUNCTIONS:
+        return parse_call(tokens, pos)
+    if token in CONSTANTS:
+        return NameNode(token), pos + 1
+    if token.isidentifier():
+        raise ParseError(f"unknown name {token!r}", pos)
     if token in GROUPING_PAIRS:
         expected = GROUPING_PAIRS[token]
         node, pos = parse_expression(tokens, pos + 1)
@@ -92,7 +114,11 @@ def parse(tokens: Tokens) -> Node:
         token = tokens[pos]
         if token in GROUPING_PAIRS.values():
             raise ParseError(f"unmatched {token!r}", pos)
-        if token in GROUPING_PAIRS or re.fullmatch(NUMBER_PATTERN, token):
+        if (
+            token.isidentifier()
+            or token in GROUPING_PAIRS
+            or re.fullmatch(NUMBER_PATTERN, token)
+        ):
             raise ParseError(f"expected an operator before {token!r}", pos)
         raise ParseError(f"unexpected token {token!r}", pos)
     return node
