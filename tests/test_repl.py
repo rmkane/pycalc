@@ -1,5 +1,6 @@
 import io
 import sys
+from importlib.metadata import version
 
 import pytest
 
@@ -15,6 +16,7 @@ def test_session(
     monkeypatch.setattr(sys, "stdin", stream)
     assert main(args) == 0
     output = capsys.readouterr()
+    assert output.out.splitlines()[0] == f"pycalc {version('pycalc')}"
     assert "Example:" in output.out
     assert "Error: division by zero" in output.err
     assert "pycalc> 7\n" in output.out

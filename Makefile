@@ -39,7 +39,10 @@ upgrade: ## Upgrade locked dependencies and sync the environment
 
 ##@ Development
 
-.PHONY: run calc format
+.PHONY: run calc format version
+
+version: ## Print the installed calculator version
+	@uv run pycalc --version
 
 run: ## Start the calculator
 	@uv run pycalc

@@ -6,8 +6,8 @@ from typing import Final
 
 from . import calculate
 from .repl import run_repl
+from .version import PROGRAM_NAME, VERSION_LABEL
 
-PROGRAM_NAME: Final = "pycalc"
 EXIT_SUCCESS: Final = 0
 EXIT_ERROR: Final = 1
 _SIGNED_OPERAND: Final = re.compile(r"^-+[\d.(+\s]")
@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Evaluate an expression or start an interactive calculator.",
         epilog='Example: pycalc "2 * (3 + 4)"',
     )
+    parser.add_argument("-V", "--version", action="version", version=VERSION_LABEL)
     parser.add_argument(
         "-i", "--interactive", action="store_true", help="force interactive mode"
     )

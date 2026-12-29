@@ -77,3 +77,9 @@ It preserves `.venv`.
 `make check` includes `make coverage`. The terminal report lists missed lines
 and branches in `src/pycalc`. Open `htmlcov/index.html` to inspect each module.
 Use `make test` for a quicker run without coverage instrumentation.
+
+## Versioning
+
+The project version lives in `pyproject.toml`. Run `make version` to display
+the installed version shared by the CLI and REPL. Use `uv version --short` to
+read the project version directly.

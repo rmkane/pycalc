@@ -1,9 +1,10 @@
 from collections.abc import Callable
 from contextlib import suppress
-from importlib.metadata import version
 from typing import Final
 
-PROMPT: Final = "pycalc> "
+from .version import PROGRAM_NAME, VERSION_LABEL
+
+PROMPT: Final = f"{PROGRAM_NAME}> "
 EXIT_COMMANDS: Final = frozenset({"exit", "quit"})
 HELP_COMMAND: Final = "help"
 WELCOME_MESSAGE: Final = "Type 'help' for help or 'exit' to quit."
@@ -18,7 +19,7 @@ def run_repl(run_expression: Callable[[str], int]) -> int:
     with suppress(ImportError):
         import readline  # noqa: F401 - enable input editing and session history
 
-    print(f"pycalc {version('pycalc')}")
+    print(VERSION_LABEL)
     print(WELCOME_MESSAGE)
     while True:
         try:

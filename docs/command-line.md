@@ -11,6 +11,9 @@ uv run pycalc '-2^2'          # -4
 make calc EXPR='(2 + 3) * 4'  # 20
 ```
 
+Run `uv run pycalc --version` or `uv run pycalc -V` to print the installed
+version and exit. The interactive session shows the same version at startup.
+
 Use `uv run pycalc --help` to list options. The equivalent module entry point
 is `uv run python -m pycalc`. To use the shorter `pycalc` command, see
 [Environment setup](development.md#environment-setup).

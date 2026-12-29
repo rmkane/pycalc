@@ -1,5 +1,7 @@
 import io
+import runpy
 import sys
+from importlib.metadata import version
 
 import pytest
 
@@ -51,3 +53,21 @@ def test_unknown_option(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--bogus"])
     assert exc.value.code == 2
     assert "--bogus" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("flag", ["-V", "--version"])
+def test_version(flag: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main([flag])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == f"pycalc {version('pycalc')}\n"
+
+
+def test_module_version(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["pycalc", "--version"])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_module("pycalc", run_name="__main__")
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == f"pycalc {version('pycalc')}\n"
