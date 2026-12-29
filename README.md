@@ -2,7 +2,7 @@
 
 Evaluate arithmetic expressions in your terminal, in an interactive session,
 or from Python. Requires Python 3.12 or later and uses only the standard
-library at runtime.
+library at runtime. Licensed under the [GNU GPL version 3 only](LICENSE).
 
 ## Getting started
 
