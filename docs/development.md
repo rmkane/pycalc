@@ -113,7 +113,8 @@ Run `make uninstall-cli` to remove the tool.
 Hypothesis checks division identities and generates malformed input. Subprocess
 tests exercise the CLI with real pipes. CI runs the full checks on Linux and
 the Python suite without POSIX hook tests on macOS and Windows. Dependabot
-checks uv dependencies and GitHub Actions weekly.
+checks uv dependencies and GitHub Actions weekly and opens its pull requests
+against `develop`.
 
 Pushing a matching version tag such as `v0.1.0` runs the distribution job after
 the tests and audit pass. [`make release`](releasing.md#publish-the-release) downloads the wheel
