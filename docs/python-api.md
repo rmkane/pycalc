@@ -40,8 +40,14 @@ Import `ExpressionError` from `pycalc` to handle syntax errors. It subclasses
 `ValueError` and exposes one-based `line` and `column` attributes plus the
 offending line as `text`. A missing operand points just past the last token.
 
-The evaluator has no time or memory budget. Large integer powers can consume
-substantial resources. Account for this before accepting untrusted input.
+## Resource limits
+
+`parse_source` and `calculate` accept up to 65,536 characters. Longer input
+raises `ValueError`. Evaluation rejects integers larger than 65,536 bits and
+non-finite numbers with `OverflowError`. The evaluator checks the minimum
+size of integer powers before computing them. Python also limits recursion
+and decimal conversion, so a valid integer may still be too long to print.
+These limits do not provide process isolation or execution deadlines.
 
 See [Expression syntax](expressions.md) for the supported grammar and
 [Architecture](architecture.md) for the stages behind `calculate`.
