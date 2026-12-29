@@ -5,7 +5,20 @@ from typing import Final
 
 from .operators import Number
 
-CONSTANTS: Final = MappingProxyType({"pi": math.pi, "tau": math.tau, "e": math.e})
+CONSTANTS: Final = MappingProxyType(
+    {
+        "pi": math.pi,
+        "tau": math.tau,
+        "e": math.e,
+    }
+)
+CONSTANT_ALIASES: Final = MappingProxyType(
+    {
+        "π": "pi",
+        "τ": "tau",
+    }
+)
+
 FUNCTIONS: Final[Mapping[str, Callable[[Number], Number]]] = MappingProxyType(
     {
         "abs": abs,

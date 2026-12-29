@@ -45,6 +45,8 @@ def test_math(source: str, expected: float) -> None:
         ("log(1]", 6),
         ("2e", 2),
         ("2pi", 2),
+        ("2π", 2),
+        ("π(2)", 2),
         ("pi(2)", 3),
         ("x.y", 1),
         ("__import__(1)", 1),
@@ -60,6 +62,12 @@ def test_invalid_calls(source: str, column: int) -> None:
 def test_domain(source: str) -> None:
     with pytest.raises(ValueError):
         calculate(source)
+
+
+@pytest.mark.parametrize(("symbol", "name"), [("π", "pi"), ("τ", "tau")])
+def test_constant_symbols(symbol: str, name: str) -> None:
+    assert parse_source(symbol) == NameNode(name)
+    assert calculate(f"2*{symbol}") == calculate(f"2*{name}")
 
 
 def test_abs_preserves_integers() -> None:
@@ -93,6 +101,7 @@ def test_call_ast() -> None:
         ("-sqrt(4)", "-2.0\n"),
         ("-pi + pi", "0.0\n"),
         ("-exp(0)", "-1.0\n"),
+        ("-π + pi", "0.0\n"),
     ],
 )
 def test_signed_name_argument(

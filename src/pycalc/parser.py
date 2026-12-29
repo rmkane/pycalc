@@ -5,7 +5,7 @@ from typing import Final, TypeGuard
 
 from .ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
 from .errors import ParseError
-from .functions import CONSTANTS, FUNCTIONS
+from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS
 from .operators import (
     ADDITIVE_OPS,
     MULTIPLICATIVE_OPS,
@@ -48,8 +48,9 @@ def parse_primary(tokens: Tokens, pos: int) -> ParseResult:
     token = peek(tokens, pos)
     if token in FUNCTIONS:
         return parse_call(tokens, pos)
-    if token in CONSTANTS or token == "ans":
-        return NameNode(token), pos + 1
+    name = CONSTANT_ALIASES.get(token, token)
+    if name in CONSTANTS or name == "ans":
+        return NameNode(name), pos + 1
     if token.isidentifier():
         raise ParseError(f"unknown name {token!r}", pos)
     if token in GROUPING_PAIRS:

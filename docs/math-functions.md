@@ -9,6 +9,9 @@ Use lowercase names and explicit multiplication. For a circle with radius
 | `tau` | One full turn in radians, equal to `2 * pi` |
 | `e` | Base of the natural logarithm |
 
+The symbols `π` and `τ` also work, so `2 * π` equals `2 * pi`. Syntax trees
+show the names `pi` and `tau`.
+
 Scientific notation takes precedence within numbers. `1e3` means `1000`,
 whereas `1 * e` multiplies by Euler's number.
 

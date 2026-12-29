@@ -14,14 +14,14 @@ from .errors import describe_error
 from .evaluator import evaluate
 from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
-from .functions import CONSTANTS, FUNCTIONS
+from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS
 from .limits import MAX_SOURCE_CHARS
 from .output import format_number, write_lines
 from .repl import run_repl
 from .tokenizer import tokenize
 from .version import PROGRAM_NAME, VERSION_LABEL
 
-_NAMES: Final = "|".join((*CONSTANTS, *FUNCTIONS, "ans"))
+_NAMES: Final = "|".join((*CONSTANTS, *CONSTANT_ALIASES, *FUNCTIONS, "ans"))
 _SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 
 
