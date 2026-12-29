@@ -1,3 +1,5 @@
+"""Text formats for syntax trees."""
+
 from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Final
@@ -9,6 +11,7 @@ from .tree import format_tree
 
 
 def format_sexpr(node: Node) -> str:
+    """Render a tree in prefix notation, such as ``(+ 2 3)``."""
     if isinstance(node, LiteralNode):
         return repr(node.value)
     if isinstance(node, NameNode):

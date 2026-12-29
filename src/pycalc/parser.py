@@ -1,3 +1,5 @@
+"""Recursive descent parser that builds a syntax tree from tokens."""
+
 import re
 from collections.abc import Callable, Container, Mapping
 from types import MappingProxyType
@@ -24,14 +26,17 @@ GROUPING_PAIRS: Final = MappingProxyType({"(": ")", "[": "]", "{": "}"})
 
 
 def is_operator[T: str](token: str, operators: Container[T]) -> TypeGuard[T]:
+    """Narrow a token to an operator type if it is one of the given operators."""
     return token in operators
 
 
 def peek(tokens: Tokens, pos: int) -> str:
+    """Return the token at a position, or an empty string past the end."""
     return tokens[pos] if pos < len(tokens) else ""
 
 
 def describe_unknown_name(name: str, names: Names | None, is_call: bool) -> str:
+    """Word the error for a name according to how and where it was used."""
     if is_call:
         return f"unknown function {name!r}"
     if names is None:
@@ -62,6 +67,7 @@ def parse_arguments(
 
 
 def parse_call(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse a function name followed by its arguments in parentheses."""
     name = tokens[pos]
     if peek(tokens, pos + 1) != "(":
         raise ParseError(f"expected '(' after {name}", pos + 1)
@@ -72,6 +78,7 @@ def parse_call(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
 
 
 def parse_name(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse a constant, ``ans``, or a variable, which becomes its value."""
     token = tokens[pos]
     name = CONSTANT_ALIASES.get(token, token)
     if name in CONSTANTS or name == PREVIOUS_RESULT:
@@ -83,6 +90,7 @@ def parse_name(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
 
 
 def parse_group(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse an expression inside a matching pair of brackets."""
     expected = GROUPING_PAIRS[tokens[pos]]
     node, end = parse_expression(tokens, pos + 1, names)
     actual = peek(tokens, end)
@@ -93,6 +101,7 @@ def parse_group(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
 
 
 def parse_number(tokens: Tokens, pos: int) -> ParseResult:
+    """Parse an integer, or a float if it has a decimal point or exponent."""
     token = tokens[pos]
     try:
         value = float(token) if any(c in token for c in ".eE") else int(token)
@@ -102,6 +111,7 @@ def parse_number(tokens: Tokens, pos: int) -> ParseResult:
 
 
 def parse_primary(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse a number, name, function call, or bracketed group."""
     token = peek(tokens, pos)
     if token in FUNCTIONS:
         return parse_call(tokens, pos, names)
@@ -116,6 +126,7 @@ def parse_primary(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
 
 
 def parse_power(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse an optional power, which groups from the right."""
     left, pos = parse_primary(tokens, pos, names)
     op = peek(tokens, pos)
     if is_operator(op, POWER_OPS):
@@ -125,6 +136,7 @@ def parse_power(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
 
 
 def parse_unary(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse leading signs, which bind less tightly than powers."""
     op = peek(tokens, pos)
     if is_operator(op, UNARY_OPERATORS):
         operand, pos = parse_unary(tokens, pos + 1, names)
@@ -139,6 +151,7 @@ def parse_chain(
     operand: Parser,
     operators: tuple[BinaryOp, ...],
 ) -> ParseResult:
+    """Parse operands joined by the given operators, grouping from the left."""
     left, pos = operand(tokens, pos, names)
     while is_operator(op := peek(tokens, pos), operators):
         right, pos = operand(tokens, pos + 1, names)
@@ -147,10 +160,12 @@ def parse_chain(
 
 
 def parse_term(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse multiplication, division, floor division, and modulo."""
     return parse_chain(tokens, pos, names, parse_unary, MULTIPLICATIVE_OPS)
 
 
 def parse_expression(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
+    """Parse addition and subtraction, the lowest precedence."""
     return parse_chain(tokens, pos, names, parse_term, ADDITIVE_OPS)
 
 

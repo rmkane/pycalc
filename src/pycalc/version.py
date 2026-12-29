@@ -1,3 +1,5 @@
+"""Program name and installed version."""
+
 from importlib.metadata import version
 from typing import Final
 

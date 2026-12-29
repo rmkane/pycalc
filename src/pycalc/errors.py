@@ -1,3 +1,6 @@
+"""Exceptions that locate syntax errors, and messages for users."""
+
+
 def describe_error(error: Exception) -> str:
     """Return a user-facing message, replacing Python's recursion wording."""
     if isinstance(error, RecursionError):

@@ -1,3 +1,5 @@
+"""Evaluate arithmetic expressions and inspect their syntax trees."""
+
 from .calculator import calculate, parse_source
 from .errors import ExpressionError
 from .operators import Number

@@ -43,7 +43,7 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 
 ### Contribute
 
-- [Development setup](docs/development.md): install, check, and build
+- [Development setup](docs/development.md): install, check, and browse the code
 - [Testing](docs/testing.md): run tests and choose where to add them
 - [Pull requests](docs/pull-requests.md): branch, rebase, and merge
 - [Architecture](docs/architecture.md): how an expression becomes an answer

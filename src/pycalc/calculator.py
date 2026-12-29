@@ -1,3 +1,5 @@
+"""The steps that turn source text into an answer or a syntax tree."""
+
 from .ast import Node
 from .errors import ExpressionError, ParseError
 from .evaluator import evaluate

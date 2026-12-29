@@ -1,3 +1,5 @@
+"""Immutable nodes that make up a syntax tree."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,17 +10,23 @@ from .operators import Number as Number
 
 @dataclass(frozen=True, slots=True)
 class LiteralNode:
+    """A number."""
+
     value: Number
 
 
 @dataclass(frozen=True, slots=True)
 class UnaryNode:
+    """A leading sign applied to one operand."""
+
     op: UnaryOp
     operand: Node
 
 
 @dataclass(frozen=True, slots=True)
 class BinaryNode:
+    """An operator applied to a left and a right operand."""
+
     op: BinaryOp
     left: Node
     right: Node
@@ -26,11 +34,15 @@ class BinaryNode:
 
 @dataclass(frozen=True, slots=True)
 class NameNode:
+    """A built-in constant, or ``ans``."""
+
     name: str
 
 
 @dataclass(frozen=True, slots=True)
 class CallNode:
+    """A function call with its arguments in order."""
+
     name: str
     arguments: tuple[Node, ...]
 

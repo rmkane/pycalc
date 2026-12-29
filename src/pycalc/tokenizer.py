@@ -1,3 +1,5 @@
+"""Splitting of source text into tokens."""
+
 import re
 from typing import Final
 
@@ -18,6 +20,11 @@ TOKEN_PATTERN: Final = re.compile(
 
 
 def tokenize(source: str) -> Tokens:
+    """Split source into numbers, names, operators, and other single characters.
+
+    Unknown characters are kept for the parser to reject. Raises ValueError if the
+    source is too long.
+    """
     if len(source) > MAX_SOURCE_CHARS:
         raise ValueError(f"expression exceeds {MAX_SOURCE_CHARS} characters")
     return tuple(TOKEN_PATTERN.findall(source))
