@@ -103,3 +103,8 @@ and a tuple of arguments. The function table records how many arguments each
 function takes, and the parser rejects any other count. The evaluator
 resolves [constants and functions](math-functions.md) through read-only mappings. The REPL passes its previous result explicitly,
 so library calls and batch calculations share no mutable session state.
+
+The REPL also owns [variables](interactive.md#store-values-in-variables). It
+separates the name from the expression, then passes its variables to
+`parse_with_names`. The parser replaces each variable with a `LiteralNode`, so
+the evaluator never sees one.

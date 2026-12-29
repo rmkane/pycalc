@@ -58,3 +58,8 @@ FUNCTIONS: Final[Mapping[str, Function]] = MappingProxyType(
         "radians": Function(math.radians),
     }
 )
+
+PREVIOUS_RESULT: Final = "ans"
+BUILTIN_NAMES: Final = frozenset(
+    {*CONSTANTS, *CONSTANT_ALIASES, *FUNCTIONS, PREVIOUS_RESULT}
+)

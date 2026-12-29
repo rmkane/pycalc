@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from typing import assert_never
 
 from .ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
-from .functions import CONSTANTS, FUNCTIONS
+from .functions import CONSTANTS, FUNCTIONS, PREVIOUS_RESULT
 from .limits import MAX_INTEGER_BITS
 from .operators import BINARY_OPERATORS, UNARY_OPERATORS, Number
 
@@ -29,7 +29,7 @@ def _evaluate_operand(
     match node:
         case LiteralNode(value):
             return _check_result(value)
-        case NameNode("ans"):
+        case NameNode(name) if name == PREVIOUS_RESULT:
             if ans is None:
                 raise ValueError("ans requires a previous result in this session")
             return _check_result(ans)

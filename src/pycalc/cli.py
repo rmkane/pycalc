@@ -8,27 +8,31 @@ from functools import partial
 from pathlib import Path
 from typing import Final
 
-from . import ExpressionError, Number, parse_source
+from . import ExpressionError, Number
 from .batch import run_lines
+from .calculator import parse_with_names
 from .errors import describe_error
 from .evaluator import evaluate
 from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
-from .functions import CONSTANT_ALIASES, CONSTANTS, FUNCTIONS
+from .functions import BUILTIN_NAMES
 from .limits import MAX_SOURCE_CHARS
 from .output import format_number, write_lines
+from .parser import Names
 from .repl import run_repl
 from .tokenizer import tokenize
 from .version import PROGRAM_NAME, VERSION_LABEL
 
-_NAMES: Final = "|".join((*CONSTANTS, *CONSTANT_ALIASES, *FUNCTIONS, "ans"))
+_NAMES: Final = "|".join(BUILTIN_NAMES)
 _SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 
 
-def _render(source: str, ans: Number | None, mode: str | None) -> Number | str:
+def _render(
+    source: str, ans: Number | None, variables: Names | None, mode: str | None
+) -> Number | str:
     if mode == "tokens":
         return json.dumps(tokenize(source))
-    node = parse_source(source)
+    node = parse_with_names(source, variables)
     if mode:
         return format_ast(node, mode)
     return evaluate(node, ans=ans)
@@ -37,12 +41,13 @@ def _render(source: str, ans: Number | None, mode: str | None) -> Number | str:
 def run_expression(
     source: str,
     ans: Number | None = None,
+    variables: Names | None = None,
     *,
     mode: str | None = None,
     output: Path | None = None,
 ) -> Number | str | None:
     try:
-        result = _render(source, ans, mode)
+        result = _render(source, ans, variables, mode)
         text = result if isinstance(result, str) else format_number(result)
         write_lines((text,), output)
     except ExpressionError as error:
@@ -144,7 +149,7 @@ def _dispatch(argv: Sequence[str] | None) -> ExitCode:
             parser.error("--interactive cannot be combined with an expression")
         if output is not None:
             parser.error("--interactive cannot write to an output file")
-        return run_repl(run)
+        return run_repl(run, inspecting=options.ast or options.tokens)
     if options.expression and options.expression != ["-"]:
         # Undo normalization after argparse has removed flags and the -- marker.
         source = " ".join(arg.removeprefix(" ") for arg in options.expression)
