@@ -1,6 +1,8 @@
-def main() -> None:
-    print("Hello from pycalc!")
+from .ast import Number
+from .evaluator import evaluate
+from .parser import parse
+from .tokenizer import tokenize
 
 
-def add(left: int, right: int) -> int:
-    return left + right
+def calculate(source: str) -> Number:
+    return evaluate(parse(tokenize(source)))

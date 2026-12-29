@@ -1,7 +1,7 @@
 [project]
 name = "pycalc"
 version = "0.1.0"
-description = "Add your description here"
+description = "Evaluate arithmetic expressions from arguments or standard input."
 readme = "README.md"
 authors = [
     { name = "rmkane", email = "rmkane@proton.me" }
@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-pycalc = "pycalc:main"
+pycalc = "pycalc.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]

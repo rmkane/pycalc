@@ -23,6 +23,11 @@ help: ## Show available targets
 install: ## Install project dependencies
 	@printf "$(YELLOW)==>$(RESET) Installing dependencies\n"
 	uv sync
+ifneq ($(filter install,$(MAKECMDGOALS)),)
+	@printf "\nTo run pycalc directly in this shell:\n"
+	@printf "  source .venv/bin/activate\n  pycalc\n"
+	@printf "\nOr run without activating:\n  uv run pycalc\n"
+endif
 
 install-hooks: ## Install the Git pre-commit hook
 	@printf "$(YELLOW)==>$(RESET) Installing Git hooks\n"
@@ -32,9 +37,8 @@ install-hooks: ## Install the Git pre-commit hook
 
 .PHONY: run format
 
-run: install ## Run the pycalc application
-	@printf "$(GREEN)==>$(RESET) Running pycalc\n"
-	uv run pycalc
+run: ## Start the calculator or evaluate ARGS
+	@set -f; uv run pycalc $(ARGS)
 
 format: ## Format Python files with Ruff
 	@printf "$(YELLOW)==>$(RESET) Formatting Python files\n"
