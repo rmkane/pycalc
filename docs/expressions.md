@@ -42,14 +42,16 @@ For integers and a nonzero divisor, `a == (a // b) * b + a % b`.
 | `7.5 // 2` | `3.0` |
 
 Both operators return a float when either operand is a float. They reject
-complex operands and zero divisors.
+zero divisors.
 
 ## Numeric results
 
 Division uses Python's true division, so `4 / 2` returns `2.0`. Decimal
 calculations use binary floating point. For example, `0.1 + 0.2` returns
-`0.30000000000000004`. Fractional powers of negative numbers can produce
-complex results, even though the input syntax has no complex literals.
+`0.30000000000000004`. Results are always real numbers.
+
+A fractional power of a negative number, such as `(-1)^0.5`, is an error. This
+includes `(-8)^(1/3)`, because `1 / 3` is a rounded decimal.
 
 ## Common mistakes
 

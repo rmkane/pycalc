@@ -199,7 +199,7 @@ printf '3+4\n1/0\n' | uv run pycalc --lines -f jsonl
 ```
 
 JSON Lines includes a record for each nonblank input line, with the original
-line number. Complex results use an object with `real` and `imag` fields.
+line number.
 
 ```jsonl
 {"line": 1, "result": 7}

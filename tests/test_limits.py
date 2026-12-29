@@ -32,7 +32,7 @@ def test_nonfinite(source: str) -> None:
         calculate(source)
 
 
-@pytest.mark.parametrize("source", ["2.0^5000", "(10^400)^-1", "(-2.5)^5000.5"])
+@pytest.mark.parametrize("source", ["2.0^5000", "(10^400)^-1", "(-2.5)^5001"])
 def test_float_power_overflow(source: str) -> None:
     with pytest.raises(OverflowError, match="too large for a float"):
         calculate(source)

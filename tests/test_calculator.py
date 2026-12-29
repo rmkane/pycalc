@@ -27,7 +27,6 @@ from pycalc import ExpressionError, Number, calculate
         ("2 ** 3 ^ 2", 512),
         ("2^-3", 0.125),
         ("+.5e2", 50),
-        ("(-1)^.5", 1j),
     ],
 )
 def test_calculate(source: str, expected: Number) -> None:
@@ -76,10 +75,14 @@ def test_zero_divisor(source: str) -> None:
         calculate(source)
 
 
-@pytest.mark.parametrize("source", ["(-1)^.5 // 2", "1 % (-1)^.5"])
-def test_complex_operand(source: str) -> None:
-    with pytest.raises(ValueError, match="real operands"):
+@pytest.mark.parametrize("source", ["(-1)^.5", "(-8)^(1/3)", "(-4)^-.5"])
+def test_fractional_power_of_negative(source: str) -> None:
+    with pytest.raises(ValueError, match="fractional power"):
         calculate(source)
+
+
+def test_integral_float_power_of_negative() -> None:
+    assert calculate("(-2)^3.0") == -8
 
 
 @pytest.mark.parametrize("source", ["[]", "{}", "[2", "{4]", "1}", "2[3]", "[2]{3}"])

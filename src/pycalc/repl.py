@@ -36,7 +36,7 @@ def run_repl(
                 print(HELP_TEXT)
             elif line:
                 result = run_expression(source, ans)
-                if isinstance(result, (int, float, complex)):
+                if isinstance(result, (int, float)):
                     ans = result
         except EOFError:
             print()

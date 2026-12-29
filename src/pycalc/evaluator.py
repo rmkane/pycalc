@@ -1,4 +1,4 @@
-import cmath
+import math
 from typing import assert_never
 
 from .ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
@@ -43,8 +43,6 @@ def _evaluate_operand(
 
 
 def _call(name: str, argument: Number) -> Number:
-    if isinstance(argument, complex):
-        raise ValueError(f"{name} requires a real argument")
     try:
         return FUNCTIONS[name](argument)
     except ValueError as error:
@@ -55,6 +53,6 @@ def _check_result(result: Number) -> Number:
     if isinstance(result, int):
         if result.bit_length() > MAX_INTEGER_BITS:
             raise OverflowError(f"integer exceeds {MAX_INTEGER_BITS} bits")
-    elif not cmath.isfinite(result):
+    elif not math.isfinite(result):
         raise OverflowError("non-finite numeric value")
     return result

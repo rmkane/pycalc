@@ -27,7 +27,7 @@ def test_jsonl(
     rows = [json.loads(row) for row in capsys.readouterr().out.splitlines()]
     assert rows[0] == {"line": 1, "result": 3}
     assert rows[1]["line"] == 2 and "ans" in rows[1]["error"]
-    assert rows[2]["result"]["imag"] == pytest.approx(1)
+    assert rows[2]["line"] == 3 and "fractional power" in rows[2]["error"]
 
 
 def test_jsonl_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

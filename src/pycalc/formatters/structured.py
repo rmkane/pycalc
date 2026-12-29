@@ -11,8 +11,6 @@ type Fields = dict[str, str | int | float | Fields]
 def _fields(node: Node) -> Fields:
     match node:
         case LiteralNode(value):
-            if isinstance(value, complex):
-                raise ValueError("structured output requires real literals")
             return {"type": "literal", "value": value}
         case NameNode(name):
             return {"type": "name", "name": name}

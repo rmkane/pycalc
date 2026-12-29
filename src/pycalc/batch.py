@@ -27,12 +27,7 @@ def _sources(stream: TextIO) -> Iterator[str]:
 
 
 def _record(line: int, result: Number) -> str:
-    value = (
-        {"real": result.real, "imag": result.imag}
-        if isinstance(result, complex)
-        else result
-    )
-    return json.dumps({"line": line, "result": value}, allow_nan=False)
+    return json.dumps({"line": line, "result": result}, allow_nan=False)
 
 
 def run_lines(stream: TextIO, output: Path | None, *, jsonl: bool) -> ExitCode:

@@ -77,7 +77,6 @@ def test_unknown_node() -> None:
         format_ast(cast(Node, object()), "json")
 
 
-@pytest.mark.parametrize("value", [1j, float("inf")])
-def test_json_rejects_unrepresentable_numbers(value: complex) -> None:
+def test_json_rejects_nonfinite_numbers() -> None:
     with pytest.raises(ValueError):
-        format_ast(LiteralNode(value), "json")
+        format_ast(LiteralNode(float("inf")), "json")
