@@ -94,26 +94,6 @@ matrix. After all checks pass on a push to `main`, CI publishes the percentage
 to `coverage.json` on the dedicated `coverage-badge` branch. Shields.io reads
 that public file. Failed builds and pull requests leave the badge unchanged.
 
-## Versioning
-
-The project version lives in `pyproject.toml`. Run `make version` to display
-the installed version shared by the CLI and REPL. Use `uv version --short` to
-read the project version directly.
-
-Record user-facing changes under Unreleased in the [changelog](../CHANGELOG.md).
-When preparing a release, choose a patch bump for fixes, a minor bump for
-compatible features, or a major bump for breaking changes.
-
-```sh
-uv version --bump patch --dry-run
-```
-
-Review the proposed version, then omit `--dry-run` to apply it. Replace
-`patch` with `minor` or `major` as appropriate. Move the unreleased entries
-under a dated version heading and leave an empty Unreleased section above it.
-Run `make check` and `make build`, then include the updated `pyproject.toml`,
-`uv.lock`, and changelog in the release commit.
-
 ## Standalone installation
 
 Run `make install-cli` to install an editable copy with `uv tool install`.
@@ -136,5 +116,6 @@ the Python suite without POSIX hook tests on macOS and Windows. Dependabot
 checks uv dependencies and GitHub Actions weekly.
 
 Pushing a matching version tag such as `v0.1.0` runs the distribution job after
-the tests and audit pass. Download the wheel and source archive from the Actions
-run. Publishing to a package registry remains a separate step.
+the tests and audit pass. [`make release`](releasing.md#publish-the-release) downloads the wheel
+and source archive from that run. Publishing to a package registry remains a
+separate step.

@@ -1,0 +1,79 @@
+# Releasing
+
+Daily work happens on `develop`. A release merges `develop` into `main`, tags
+that commit, and publishes the packages that CI builds from the tag.
+
+## Before the first release
+
+Install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with
+an account that can push to this repository.
+
+## Prepare the version
+
+The project version lives in `pyproject.toml`. Run `make version` to display
+the installed version shared by the CLI and REPL. Use `uv version --short` to
+read the project version directly.
+
+Record user-facing changes under Unreleased in the [changelog](../CHANGELOG.md)
+as you make them. When preparing a release, choose a patch bump for fixes, a
+minor bump for compatible features, or a major bump for breaking changes.
+Before 1.0, use a minor bump for breaking changes too.
+
+```sh
+git switch develop
+uv version --bump minor --dry-run
+```
+
+1. Review the proposed version, then omit `--dry-run` to apply it.
+2. Move the unreleased entries under a heading such as `## 0.2.0 - 2027-01-05`.
+   Leave an empty Unreleased section above it.
+3. Update the version in the [README](../README.md) install command.
+4. Run `make check` and `make dist-check`.
+5. Commit `pyproject.toml`, `uv.lock`, the changelog, and the README, then push.
+
+## Publish the release
+
+Update `main` and wait for its CI run to pass.
+
+```sh
+git switch main
+git merge --ff-only develop
+git push
+```
+
+Then run `make release` from `main`. You do not need to create or check out
+the tag yourself. The command:
+
+1. Checks that `main` is clean, pushed, and passing in CI, and that the
+   changelog has a dated section for the version.
+2. Asks before creating and pushing the version tag.
+3. Waits for CI to test the tag and build the wheel and source archive.
+4. Attaches both files to a draft release, with the changelog section as notes.
+
+Review the draft on the GitHub Releases page and publish it. Return to daily
+work with `git switch develop`.
+
+## Recover from a failure
+
+If a step fails after the tag is pushed, run `make release` again before
+changing the project version. It skips tagging and resumes from any branch.
+Delete an unwanted draft before drafting it again.
+
+Do not move a published tag. If the release itself is wrong, fix the problem
+and release a new patch version.
+
+## Build the packages locally
+
+CI builds the published files, so this is only for inspection. Check out the
+tag to build the exact released code into `dist/`.
+
+```sh
+git switch --detach v0.1.0
+make dist-check
+git switch develop
+```
+
+The wheel (`.whl`) installs without a build step on any operating system. The
+source archive (`.tar.gz`) is built when someone installs it. See
+[Additional checks](development.md#additional-checks) for what `make dist-check`
+verifies.
