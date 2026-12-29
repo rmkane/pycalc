@@ -1,20 +1,22 @@
 import errno
 import stat
 import sys
+from collections.abc import Iterable
 from contextlib import ExitStack
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-def write_output(result: str, destination: Path | None) -> None:
+def write_lines(lines: Iterable[str], destination: Path | None) -> None:
     if destination is None:
-        try:
-            print(result, flush=True)
-        except OSError as error:
-            # Windows can report a closed stdout pipe as EINVAL instead of EPIPE.
-            if sys.platform == "win32" and error.errno == errno.EINVAL:
-                raise BrokenPipeError from error
-            raise
+        for result in lines:
+            try:
+                print(result, flush=True)
+            except OSError as error:
+                # Windows can report a closed stdout pipe as EINVAL instead of EPIPE.
+                if sys.platform == "win32" and error.errno == errno.EINVAL:
+                    raise BrokenPipeError from error
+                raise
         return
 
     try:
@@ -35,7 +37,8 @@ def write_output(result: str, destination: Path | None) -> None:
         ) as stream:
             temporary = Path(stream.name)
             cleanup.callback(temporary.unlink, missing_ok=True)
-            stream.write(result + "\n")
+            for result in lines:
+                stream.write(result + "\n")
         if mode is not None:
             temporary.chmod(mode & 0o777)
         temporary.replace(destination)

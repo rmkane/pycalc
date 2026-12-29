@@ -58,8 +58,8 @@ through the end of the stream. A newline acts like a space.
 printf '2 +\n3\n' | uv run pycalc  # 5
 ```
 
-For a separate calculation on each line, use `-i` or `--interactive`.
-This also prints the welcome message and prompts.
+For independent calculations without prompts, use [batch mode](#batch-mode).
+Use `-i` for a session with a welcome banner, prompts, and shared `ans`.
 
 ```sh
 printf '2 + 3\n4 * 5\n' | uv run pycalc -i
@@ -185,3 +185,26 @@ or evaluating it. It preserves unknown characters for debugging.
 $ uv run pycalc --tokens 'sin(pi/2)'
 ["sin", "(", "pi", "/", "2", ")"]
 ```
+
+## Batch mode
+
+`--lines` reads independent expressions from stdin. It skips blank lines,
+prints each successful result immediately, reports errors to stderr, and
+continues. The exit status is 1 if any calculation failed. Each line has
+its own input limit. Batch mode cannot use `ans`, `-i`, `--tokens`, or `--ast`.
+
+```sh
+printf 'sqrt(9)\nsin(pi/2)\n' | uv run pycalc --lines
+printf '3+4\n1/0\n' | uv run pycalc --lines -f jsonl
+```
+
+JSON Lines includes a record for each nonblank input line, with the original
+line number. Complex results use an object with `real` and `imag` fields.
+
+```jsonl
+{"line": 1, "result": 7}
+{"line": 2, "error": "division by zero"}
+```
+
+With `-o FILE`, a failed plain batch preserves the original file. JSON Lines
+writes the complete report, including error records, even on status 1.

@@ -23,6 +23,8 @@
 - Recall REPL input across terminal sessions. Set `PYCALC_HISTORY` to move
   or disable the history file.
 - Inspect tokens as a JSON array with `--tokens`.
+- Evaluate each line of standard input with `--lines`, with optional
+  JSON Lines output.
 
 ### Changed
 

@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Final
 
 from . import ExpressionError, Number, parse_source
+from .batch import run_lines
 from .evaluator import evaluate
 from .exit_codes import ExitCode
 from .formatters import FORMATTERS, format_ast
 from .functions import CONSTANTS, FUNCTIONS
 from .limits import MAX_SOURCE_CHARS
-from .output import write_output
+from .output import write_lines
 from .repl import run_repl
 from .tokenizer import tokenize
 from .version import PROGRAM_NAME, VERSION_LABEL
@@ -41,7 +42,7 @@ def run_expression(
 ) -> Number | str | None:
     try:
         result = _render(source, ans, mode)
-        write_output(str(result), output)
+        write_lines((str(result),), output)
     except ExpressionError as error:
         print(f"Error: {error}", file=sys.stderr)
         if error.text:
@@ -75,8 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-f",
         "--format",
-        choices=tuple(FORMATTERS),
-        help="AST output format (default: tree)",
+        choices=(*FORMATTERS, "jsonl"),
+        help="AST format (default: tree), or jsonl with --lines",
     )
     inspection = parser.add_mutually_exclusive_group()
     inspection.add_argument(
@@ -85,7 +86,13 @@ def build_parser() -> argparse.ArgumentParser:
     inspection.add_argument(
         "--tokens", action="store_true", help="print tokens as a JSON array"
     )
-    parser.add_argument(
+    sessions = parser.add_mutually_exclusive_group()
+    sessions.add_argument(
+        "--lines",
+        action="store_true",
+        help="evaluate each nonblank stdin line independently",
+    )
+    sessions.add_argument(
         "-i", "--interactive", action="store_true", help="start an interactive session"
     )
     parser.add_argument(
@@ -106,13 +113,28 @@ def normalize_args(args: Sequence[str]) -> list[str]:
     ]
 
 
+def _validate_options(
+    parser: argparse.ArgumentParser, options: argparse.Namespace
+) -> None:
+    if options.lines:
+        if options.ast or options.tokens or options.expression not in ([], ["-"]):
+            parser.error("--lines expects stdin and cannot inspect expressions")
+        if options.format not in (None, "jsonl"):
+            parser.error("--lines supports only --format jsonl")
+    elif options.format == "jsonl":
+        parser.error("--format jsonl requires --lines")
+    elif options.format and not options.ast:
+        parser.error("--format requires --ast")
+
+
 def _dispatch(argv: Sequence[str] | None) -> ExitCode:
     parser = build_parser()
     args = sys.argv[1:] if argv is None else argv
     options = parser.parse_args(normalize_args(args))
-    if options.format and not options.ast:
-        parser.error("--format requires --ast")
+    _validate_options(parser, options)
     output = None if options.output == Path("-") else options.output
+    if options.lines:
+        return run_lines(sys.stdin, output, jsonl=options.format == "jsonl")
     mode = (options.format or "tree") if options.ast else None
     run = partial(
         run_expression, mode="tokens" if options.tokens else mode, output=output

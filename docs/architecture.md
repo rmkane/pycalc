@@ -64,6 +64,11 @@ invocation returns the failure status.
 that enables line editing and persists terminal input. A missing `readline`
 or unusable history file leaves the calculator running without persistence.
 
+In [batch mode](command-line.md#batch-mode), [`batch.py`](../src/pycalc/batch.py)
+calls `calculate` for each input line. It passes a lazy stream of records to
+[`output.py`](../src/pycalc/output.py), which prints each one immediately or
+replaces the output file after the batch finishes.
+
 ## Syntax diagnostics
 
 The parser raises `ParseError` with the index of the offending token.
@@ -92,4 +97,4 @@ The parser recognizes names and function calls as primary expressions.
 `NameNode` keeps a symbolic constant or `ans`. `CallNode` holds a function name
 and its argument. The evaluator resolves [constants and functions](math-functions.md)
 through read-only mappings. The REPL passes its previous result explicitly,
-so library calls share no mutable session state.
+so library calls and batch calculations share no mutable session state.
