@@ -42,11 +42,14 @@ the [release steps](releasing.md#prepare-the-version).
 Use the bypass only for that push. It skips every rule on `develop`, so a
 mistaken direct push or force push would also succeed.
 
-## Squash message
+## Pull request settings
 
 Under **Settings > General > Pull Requests**, the default squash message is
 **Pull request title and description**. The `develop` ruleset blocks the other
 merge methods, even where this page allows them.
+
+**Automatically delete head branches** is on, so GitHub removes a branch after its
+pull request merges. The rulesets protect `develop` and `main` from deletion.
 
 ## Required checks
 
@@ -69,10 +72,11 @@ that never runs blocks every pull request. The `coverage-badge` and
 ## Inspect the settings
 
 With the [GitHub CLI](https://cli.github.com/), list the rules in effect on
-each branch and the squash message settings.
+each branch and the pull request settings.
 
 ```sh
 gh api repos/rmkane/pycalc/rules/branches/develop
 gh api repos/rmkane/pycalc/rules/branches/main
-gh api repos/rmkane/pycalc --jq '.squash_merge_commit_title, .squash_merge_commit_message'
+gh api repos/rmkane/pycalc \
+  --jq '.squash_merge_commit_title, .squash_merge_commit_message, .delete_branch_on_merge'
 ```
