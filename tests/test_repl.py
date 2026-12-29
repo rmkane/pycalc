@@ -1,6 +1,7 @@
 import io
 import sys
 from importlib.metadata import version
+from pathlib import Path
 
 import pytest
 
@@ -53,3 +54,58 @@ def test_answer_survives_error(
     output = capsys.readouterr()
     assert "previous result" in output.err
     assert "pycalc> -2.0" in output.out
+
+
+def test_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from unittest.mock import Mock
+
+    from pycalc.history import session_history
+
+    fake = Mock()
+    monkeypatch.setitem(sys.modules, "readline", fake)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    path = tmp_path / "history"
+    path.write_text("1+2\n")
+    monkeypatch.setenv("PYCALC_HISTORY", str(path))
+    with session_history():
+        fake.read_history_file.assert_called_once_with(str(path))
+    fake.write_history_file.assert_called_once_with(str(path))
+    monkeypatch.setenv("PYCALC_HISTORY", str(tmp_path / "missing" / "history"))
+    with session_history():
+        pass
+    fake.write_history_file.assert_called_once()
+    monkeypatch.setenv("PYCALC_HISTORY", str(tmp_path))
+    with session_history():
+        pass
+    fake.write_history_file.assert_called_once()
+    fresh = tmp_path / "fresh"
+    monkeypatch.setenv("PYCALC_HISTORY", str(fresh))
+    with session_history():
+        pass
+    fake.read_history_file.assert_called_once()
+    fake.write_history_file.assert_called_with(str(fresh))
+
+
+@pytest.mark.parametrize("available", [True, False])
+def test_line_editing_without_persistence(
+    available: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import Mock, patch
+
+    from pycalc.history import session_history
+
+    fake = Mock() if available else None
+    monkeypatch.setitem(sys.modules, "readline", fake)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    monkeypatch.setenv("PYCALC_HISTORY", "")
+    with (
+        patch("builtins.__import__", wraps=__import__) as importer,
+        session_history(),
+    ):
+        pass
+    assert "readline" in [call.args[0] for call in importer.call_args_list]
+    if fake:
+        fake.read_history_file.assert_not_called()
+        fake.write_history_file.assert_not_called()

@@ -43,6 +43,12 @@ pycalc> exit
 | Ctrl+C | Cancel the current input |
 | `exit`, `quit`, or Ctrl+D at an empty prompt | End the session |
 
+When both streams are terminals and Python provides `readline`, pycalc saves
+up to 500 history entries in `~/.pycalc_history`. Set `PYCALC_HISTORY` to a
+different file or run `PYCALC_HISTORY= uv run pycalc -i` to disable persistence.
+Line editing and recall within the session still work without persistence.
+Redirected sessions do not load or save history.
+
 ## Pipe input
 
 With no arguments and redirected input, pycalc reads **one expression**

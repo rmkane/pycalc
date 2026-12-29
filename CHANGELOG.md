@@ -20,6 +20,8 @@
 - Include a `py.typed` marker for Python type checkers.
 - Evaluate `pi`, `e`, `tau`, `sqrt`, `sin`, `cos`, and `log`.
 - Reuse the previous result in the REPL with `ans`.
+- Recall REPL input across terminal sessions. Set `PYCALC_HISTORY` to move
+  or disable the history file.
 
 ### Changed
 

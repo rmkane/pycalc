@@ -1,8 +1,8 @@
 from collections.abc import Callable
-from contextlib import suppress
 from typing import Final
 
 from .exit_codes import ExitCode
+from .history import session_history
 from .operators import Number
 from .version import PROGRAM_NAME, VERSION_LABEL
 
@@ -18,12 +18,10 @@ HELP_TEXT: Final = (
 )
 
 
+@session_history()
 def run_repl(
     run_expression: Callable[[str, Number | None], Number | str | None],
 ) -> ExitCode:
-    with suppress(ImportError):
-        import readline  # noqa: F401 - enable input editing and session history
-
     ans: Number | None = None
 
     print(VERSION_LABEL)

@@ -57,8 +57,12 @@ The `pycalc` script declared in [pyproject.toml](../pyproject.toml) and
 One-shot evaluation calls `run_expression` directly. For interactive input,
 the CLI passes that same function to [the REPL](../src/pycalc/repl.py).
 It returns the result, or `None` after reporting an error. The REPL owns prompts,
-commands, history, and `ans`. It continues after a failed calculation, while a one-shot
+commands, and `ans`. It continues after a failed calculation, while a one-shot
 invocation returns the failure status.
+
+[`history.py`](../src/pycalc/history.py) wraps the session in a context manager
+that enables line editing and persists terminal input. A missing `readline`
+or unusable history file leaves the calculator running without persistence.
 
 ## Syntax diagnostics
 
