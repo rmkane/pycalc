@@ -109,7 +109,7 @@ clean: ## Remove untracked build artifacts and tool caches
 
 ##@ Tools
 
-.PHONY: install-cli uninstall-cli docs-check dist-check
+.PHONY: install-cli uninstall-cli docs-check audit dist-check
 
 install-cli: ## Install the editable CLI in an isolated uv tool environment
 	uv tool install --editable .
@@ -119,6 +119,9 @@ uninstall-cli: ## Remove the pycalc tool installed by uv
 
 docs-check: ## Check local Markdown links and run Python examples
 	uv run --locked pytest tests/test_docs.py
+
+audit: ## Audit locked dependencies for known vulnerabilities
+	uv audit --locked
 
 dist-check: build ## Check package metadata and the installed wheel
 	uv run --locked python scripts/check_dist.py

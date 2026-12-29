@@ -15,24 +15,18 @@ jobs:
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - name: Install project Python
         run: uv python install "$UV_PYTHON"
       - name: Run project checks
         run: make check
-      - name: Build distributions
-        run: make build
-      - name: Test the installed wheel outside the project
-        run: |
-          cd "$RUNNER_TEMP"
-          wheel=("$GITHUB_WORKSPACE"/dist/*.whl)
-          result=$(uv run --isolated --with "${wheel[0]}" pycalc '2^3')
-          test "$result" = 8
+      - name: Verify distributions outside the checkout
+        run: make dist-check
       - name: Record statement and branch coverage
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: uv run coverage report --format=total > "coverage-$UV_PYTHON.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: coverage-${{ matrix.python }}
@@ -40,15 +34,15 @@ jobs:
           retention-days: 1
 
   coverage-badge:
-    needs: check
+    needs: [check, portable, audit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     concurrency: coverage-badge
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: coverage-*
           merge-multiple: true
@@ -77,3 +71,41 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "ci(coverage): update badge to $total%"
           git push origin HEAD:coverage-badge
+
+  portable:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv run --locked pytest --ignore=tests/test_hooks.py
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: make audit
+
+  distributions:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, portable, audit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Verify tag and distributions
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(uv version --short)"
+          make dist-check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pycalc-${{ github.ref_name }}
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error

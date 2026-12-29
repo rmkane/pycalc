@@ -115,8 +115,16 @@ Run `make uninstall-cli` to remove the tool.
 
 - `make docs-check` runs the documentation tests for local links, section
   anchors, the README index, and Python examples. These run in `make check` too.
+- `make audit` queries the dependency advisory service using `uv audit --locked`.
+  It needs network access and runs separately from the local pre-commit hook.
 - `make dist-check` builds the distributions, checks the package metadata and
   typing markers, and exercises the wheel outside the source tree.
 
 Hypothesis checks division identities and generates malformed input. Subprocess
-tests exercise the CLI with real pipes.
+tests exercise the CLI with real pipes. CI runs the full checks on Linux and
+the Python suite without POSIX hook tests on macOS and Windows. Dependabot
+checks uv dependencies and GitHub Actions weekly.
+
+Pushing a matching version tag such as `v0.1.0` runs the distribution job after
+the tests and audit pass. Download the wheel and source archive from the Actions
+run. Publishing to a package registry remains a separate step.
