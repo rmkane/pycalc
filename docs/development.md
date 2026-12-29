@@ -25,6 +25,34 @@ The optional hook installer sets this repository's `core.hooksPath` to
 `.githooks`. It refuses to replace another configured hooks directory or
 an existing executable hook.
 
+## Branches and pull requests
+
+`develop` is the default branch and accepts changes only through pull requests.
+`main` holds released code and changes only during a [release](releasing.md).
+Both keep a linear history without merge commits.
+
+```sh
+git switch develop
+git pull --ff-only
+git switch -c feat/short-description
+# edit, check, and commit
+git push -u origin feat/short-description
+gh pr create --base develop
+```
+
+A pull request must pass CI and be up to date with `develop`. If `develop` has
+moved on, rebase the branch and push it again.
+
+```sh
+git fetch origin
+git rebase origin/develop
+git push --force-with-lease
+```
+
+Merge with **Rebase and merge**, the only method allowed. Merged commits get new
+hashes, so delete the branch and start the next one from an updated `develop`.
+See [Repository settings](repository-settings.md) for the rules GitHub enforces.
+
 ## Check a change
 
 Run `make` to list targets. Use `make check` before committing. The pre-commit
@@ -117,6 +145,6 @@ checks uv dependencies and GitHub Actions weekly and opens its pull requests
 against `develop`.
 
 Pushing a matching version tag such as `v0.1.0` runs the distribution job after
-the tests and audit pass. [`make release`](releasing.md#publish-the-release) downloads the wheel
-and source archive from that run. Publishing to a package registry remains a
-separate step.
+the tests and audit pass. [`make release`](releasing.md#publish-the-release)
+downloads the wheel and source archive from that run. Publishing to a package
+registry remains a separate step.

@@ -1,7 +1,9 @@
 # Releasing
 
-Daily work happens on `develop`. A release merges `develop` into `main`, tags
-that commit, and publishes the packages that CI builds from the tag.
+Changes reach `develop` through [pull requests](development.md#branches-and-pull-requests),
+including the version bump for a release. The release itself happens on `main`,
+which moves forward to match `develop` before its commit is tagged. CI builds the
+published packages from that tag.
 
 ## Before the first release
 
@@ -19,8 +21,12 @@ as you make them. When preparing a release, choose a patch bump for fixes, a
 minor bump for compatible features, or a major bump for breaking changes.
 Before 1.0, use a minor bump for breaking changes too.
 
+Start a release branch from an up-to-date `develop`.
+
 ```sh
 git switch develop
+git pull --ff-only
+git switch -c release/v0.2.0
 uv version --bump minor --dry-run
 ```
 
@@ -29,14 +35,21 @@ uv version --bump minor --dry-run
    Leave an empty Unreleased section above it.
 3. Update the version in the [README](../README.md) install command.
 4. Run `make check` and `make dist-check`.
-5. Commit `pyproject.toml`, `uv.lock`, the changelog, and the README, then push.
+5. Commit `pyproject.toml`, `uv.lock`, the changelog, and the README.
+6. Open a pull request into `develop` and merge it after CI passes.
+
+Do not commit the version bump directly to `main`. `develop` would lack that
+commit, and the fast-forward merge in the next release would fail.
 
 ## Publish the release
 
-Update `main` and wait for its CI run to pass.
+Bring `main` up to date with `develop` and wait for its CI run to pass.
 
 ```sh
+git switch develop
+git pull --ff-only
 git switch main
+git pull --ff-only
 git merge --ff-only develop
 git push
 ```
@@ -70,8 +83,8 @@ gh release edit v0.2.0 --draft=false
 
 If a step fails after the tag is pushed, run `make release` again before
 changing the project version. It skips tagging and resumes from any branch.
-It stops if the version already has a
-draft or published release, so delete an unwanted draft first.
+It stops if the version already has a draft or published release, so delete an
+unwanted draft first.
 
 Do not move a published tag. If the release itself is wrong, fix the problem
 and release a new patch version.

@@ -37,6 +37,7 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 - [Python API](docs/python-api.md)
 - [Development and testing](docs/development.md)
 - [Releasing](docs/releasing.md)
+- [Repository settings](docs/repository-settings.md)
 - [Architecture](docs/architecture.md)
 - [Changelog](CHANGELOG.md)
 

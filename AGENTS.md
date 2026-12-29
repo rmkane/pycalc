@@ -43,6 +43,10 @@
 
 ## Git
 
+- Branch from `develop` and open pull requests into it. Do not commit directly to
+  `develop` or `main`, except to fast-forward `main` during a release.
+- Rebase on `develop` instead of merging it. Keep history linear.
+- Update `docs/repository-settings.md` when CI job names or GitHub rules change.
 - Commit only when asked; keep commits small and focused.
 - Use Conventional Commits (`type(scope): description`), with lowercase,
   imperative wording and a subject of at most 50 characters.
