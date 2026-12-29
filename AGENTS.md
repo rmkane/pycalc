@@ -33,6 +33,8 @@
   and a Documentation section that serves as the table of contents.
 - Link every `docs/*.md` article from the README using a relative Markdown link.
   Update the index whenever an article is added, renamed, or removed.
+- Group README links by reader and describe each article in a few words. Split
+  an article when it covers more than one task.
 - Write focused, wiki-style articles at `docs/<article-slug>.md` and keep
   `docs/architecture.md` current.
 - When readers need more context, link directly to the relevant article or
@@ -43,6 +45,12 @@
 
 ## Git
 
+- Branch from `develop` and open pull requests into it. Commit directly to `main`
+  only to prepare a release, following `docs/releasing.md`.
+- Rebase on `develop` instead of merging it. Keep history linear.
+- Pull requests are squashed. Write the title and description as a commit message
+  that follows the rules below.
+- Update `docs/repository-settings.md` when CI job names or GitHub rules change.
 - Commit only when asked; keep commits small and focused.
 - Use Conventional Commits (`type(scope): description`), with lowercase,
   imperative wording and a subject of at most 50 characters.

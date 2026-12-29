@@ -27,8 +27,8 @@ BinaryNode("+")
 [The evaluator](../src/pycalc/evaluator.py) evaluates the two children of
 each binary node before applying its operator. Multiplication produces
 `12`, then addition produces `14`. It walks left operands in a loop, so a long
-chain such as `1 + 1 + ...` does not consume the recursion limit. Grouping brackets change the tree shape without
-requiring a separate node type.
+chain such as `1 + 1 + ...` does not consume the recursion limit.
+Grouping brackets change the tree shape without requiring a separate node type.
 
 ## Parsing and precedence
 
@@ -65,7 +65,7 @@ invocation returns the failure status.
 that enables line editing and persists terminal input. A missing `readline`
 or unusable history file leaves the calculator running without persistence.
 
-In [batch mode](command-line.md#batch-mode), [`batch.py`](../src/pycalc/batch.py)
+In [batch mode](batch-mode.md), [`batch.py`](../src/pycalc/batch.py)
 calls `calculate` for each input line. It passes a lazy stream of records to
 [`output.py`](../src/pycalc/output.py), which prints each one immediately or
 replaces the output file after the batch finishes.
@@ -93,13 +93,13 @@ parsing. The tokenizer enforces the source length limit for every mode.
 the CLI passes that tree to `format_ast` in the `formatters` package.
 Structured formats share one mapping of node fields. DOT and Mermaid share
 a traversal that assigns distinct identifiers to each occurrence of a node.
-See [output formats](command-line.md#choose-an-output-format) for examples.
+See [output formats](syntax-trees.md#choose-an-output-format) for examples.
 
 ## Names and calls
 
 The parser recognizes names and function calls as primary expressions.
 `NameNode` keeps a symbolic constant or `ans`. `CallNode` holds a function name
 and a tuple of arguments. The function table records how many arguments each
-function takes, and the parser rejects any other count. The evaluator resolves [constants and functions](math-functions.md)
-through read-only mappings. The REPL passes its previous result explicitly,
+function takes, and the parser rejects any other count. The evaluator
+resolves [constants and functions](math-functions.md) through read-only mappings. The REPL passes its previous result explicitly,
 so library calls and batch calculations share no mutable session state.

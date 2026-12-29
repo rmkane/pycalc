@@ -65,5 +65,6 @@ includes `(-8)^(1/3)`, because `1 / 3` is a rounded decimal. Use
 | `2pi` | `2 * pi` | [Constants](math-functions.md) require explicit multiplication |
 | `2 **` | `2 ** 3` | A binary operator needs a right operand |
 
-Use these expressions at the [prompt](command-line.md) or through the
+Use these expressions on the [command line](command-line.md), at the
+[prompt](interactive.md), or through the
 [Python API](python-api.md).

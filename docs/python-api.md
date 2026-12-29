@@ -57,7 +57,7 @@ See [Expression syntax](expressions.md) for the supported grammar and
 ## Inspect an expression
 
 Use `parse_source` to get the root node without evaluating the expression.
-The [CLI tree view](command-line.md#inspect-the-syntax-tree) uses the same
+The [CLI tree view](syntax-trees.md#inspect-the-syntax-tree) uses the same
 formatter.
 
 ```pycon
@@ -69,7 +69,7 @@ BinaryNode("/")
 └── LiteralNode(0)
 ```
 
-Use `format_ast` to select any [output format](command-line.md#choose-an-output-format).
+Use `format_ast` to select any [output format](syntax-trees.md#choose-an-output-format).
 It returns a string and defaults to `tree`.
 
 ```pycon

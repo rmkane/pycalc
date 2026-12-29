@@ -31,14 +31,28 @@ At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 
 ## Documentation
 
-- [Command line and interactive sessions](docs/command-line.md)
-- [Expression syntax and precedence](docs/expressions.md)
-- [Constants and functions](docs/math-functions.md)
-- [Python API](docs/python-api.md)
-- [Development and testing](docs/development.md)
-- [Releasing](docs/releasing.md)
-- [Architecture](docs/architecture.md)
-- [Changelog](CHANGELOG.md)
+### Use pycalc
+
+- [Command line](docs/command-line.md): evaluate, pipe, and save results
+- [Interactive prompt](docs/interactive.md): reuse answers and recall input
+- [Batch mode](docs/batch-mode.md): evaluate many lines at once
+- [Expression syntax](docs/expressions.md): operators, precedence, and mistakes
+- [Constants and functions](docs/math-functions.md): `pi`, `sqrt`, `hypot`, and more
+- [Syntax trees and tokens](docs/syntax-trees.md): see how input is parsed
+- [Python API](docs/python-api.md): calculate from your own code
+
+### Contribute
+
+- [Development setup](docs/development.md): install, check, and build
+- [Testing](docs/testing.md): run tests and choose where to add them
+- [Pull requests](docs/pull-requests.md): branch, rebase, and merge
+- [Architecture](docs/architecture.md): how an expression becomes an answer
+
+### Maintain
+
+- [Releasing](docs/releasing.md): prepare, tag, and publish a version
+- [Repository settings](docs/repository-settings.md): branch rules and CI checks
+- [Changelog](CHANGELOG.md): what changed in each version
 
 <!-- References -->
 

@@ -1,4 +1,7 @@
-# Development and testing
+# Development setup
+
+Set up a checkout, then check your changes before opening a
+[pull request](pull-requests.md).
 
 ## Environment setup
 
@@ -42,29 +45,10 @@ stale after an intentional dependency edit, run `uv lock` and review the diff.
 | `make test` | Run the pytest suite |
 | `make coverage` | Run pytest with branch coverage and generate an HTML report |
 
-For a focused change, start with the corresponding test module.
+See [Testing](testing.md) for running part of the suite and adding tests, and
+[Architecture](architecture.md) for how the code fits together.
 
-```sh
-uv run pytest tests/test_parser.py
-uv run pytest tests/test_cli.py tests/test_repl.py
-make check
-```
-
-For example, when changing precedence, assert the tree shape in
-`tests/test_parser.py` and the numerical result in `tests/test_calculator.py`.
-
-Add new syntax, operators, and functions to the table in `tests/test_examples.py`.
-Each row gives an expression, its syntax tree, and its exact printed answer.
-A test fails if an operator, constant, or function has no row. Result tables in
-the [expression](expressions.md) and [function](math-functions.md) articles are
-tested too, as are commands shown with a `$` prompt.
-
-When changing an AST format, update its complete expected output in
-`tests/test_formatters.py`.
-
-See [Architecture](architecture.md) for how the stages fit together.
-
-## Dependencies and packaging
+## Manage dependencies
 
 Keep project settings in `pyproject.toml`. Use `uv add` for runtime dependencies
 and `uv add --dev` for development tools. Commit the updated `uv.lock` with
@@ -74,49 +58,21 @@ Use `make upgrade` when you want to refresh all locked dependencies within
 their declared constraints. It runs `uv lock --upgrade` and syncs the local
 environment. Review `git diff -- uv.lock` and run `make check` before committing.
 
-Run `make build` to verify the lockfile and build a source archive and wheel
-in `dist/`. GitHub Actions runs the checks and build on Python 3.12 through
-3.15. Each job installs the wheel in an isolated environment outside the
-checkout and verifies that `pycalc '2^3'` prints `8`.
+## Build and audit
 
-Use `make clean` to delete untracked build outputs and tool caches.
-It preserves `.venv`.
+| Command | Purpose |
+| --- | --- |
+| `make build` | Build a source archive and wheel in `dist/` |
+| `make dist-check` | Build, then check the metadata and run the installed wheel |
+| `make audit` | Check dependencies for known vulnerabilities (needs network access) |
+| `make clean` | Delete build outputs and tool caches, but keep `.venv` |
 
-## Coverage
+CI runs the build and audit too. See [Releasing](releasing.md) for how packages
+are published.
 
-Aim for 100% statement and branch coverage. `make check` includes `make coverage`.
-Both fail if combined coverage falls below 95%. The terminal report lists missed lines
-and branches in `src/pycalc`. Open `htmlcov/index.html` to inspect each module.
-Use `make test` for a quicker run without coverage instrumentation.
-
-The README badge shows the lowest combined coverage across the Python
-matrix. After all checks pass on a push to `main`, CI publishes the percentage
-to `coverage.json` on the dedicated `coverage-badge` branch. Shields.io reads
-that public file. Failed builds and pull requests leave the badge unchanged.
-
-## Standalone installation
+## Install your checkout as a command
 
 Run `make install-cli` to install an editable copy with `uv tool install`.
 The tool uses a separate environment and continues to reference this checkout.
 Use `uv tool update-shell` if the tool directory is missing from your PATH.
 Run `make uninstall-cli` to remove the tool.
-
-## Additional checks
-
-- `make docs-check` runs the documentation tests for local links, section
-  anchors, the README index, and Python examples. These run in `make check` too.
-- `make audit` queries the dependency advisory service using `uv audit --locked`.
-  It needs network access and runs separately from the local pre-commit hook.
-- `make dist-check` builds the distributions, checks the package metadata and
-  typing markers, and exercises the wheel outside the source tree.
-
-Hypothesis checks division identities and generates malformed input. Subprocess
-tests exercise the CLI with real pipes. CI runs the full checks on Linux and
-the Python suite without POSIX hook tests on macOS and Windows. Dependabot
-checks uv dependencies and GitHub Actions weekly and opens its pull requests
-against `develop`.
-
-Pushing a matching version tag such as `v0.1.0` runs the distribution job after
-the tests and audit pass. [`make release`](releasing.md#publish-the-release) downloads the wheel
-and source archive from that run. Publishing to a package registry remains a
-separate step.

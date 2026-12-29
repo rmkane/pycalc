@@ -39,10 +39,12 @@ def check_ready() -> None:
         raise SystemExit("Switch to main before tagging a release")
     if capture("git", "status", "--porcelain"):
         raise SystemExit("Commit or stash changes before tagging a release")
-    run("git", "fetch", "--quiet", "origin", "main")
+    run("git", "fetch", "--quiet", "origin", "main", "develop")
     commit = capture("git", "rev-parse", "HEAD")
-    if commit != capture("git", "rev-parse", "FETCH_HEAD"):
+    if commit != capture("git", "rev-parse", "origin/main"):
         raise SystemExit("Local main and origin/main differ. Push or pull first")
+    if capture("git", "rev-list", "--count", "origin/develop..HEAD") != "0":
+        raise SystemExit("develop lacks commits from main. See docs/releasing.md")
     conclusion = capture(
         *("gh", "run", "list", "--workflow", WORKFLOW, "--branch", "main"),
         *("--commit", commit, "--json", "conclusion", "--jq", ".[0].conclusion"),

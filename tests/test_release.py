@@ -52,7 +52,8 @@ def test_release_requires_dated_section(release: ModuleType, version: str) -> No
     [
         ({"branch": "develop"}, "Switch to main"),
         ({"status": " M README.md"}, "Commit or stash"),
-        ({"FETCH_HEAD": "other"}, "differ"),
+        ({"origin/main": "other"}, "differ"),
+        ({"rev-list": "1"}, "develop lacks"),
         ({"run": "failure"}, "CI has not passed"),
         ({"run": ""}, "CI has not passed"),
         ({}, None),
@@ -64,8 +65,8 @@ def test_check_ready(
     change: dict[str, str],
     message: str | None,
 ) -> None:
-    ready = {"branch": "main", "status": "", "HEAD": "abc", "FETCH_HEAD": "abc"}
-    state = ready | {"run": "success"} | change
+    ready = {"branch": "main", "status": "", "HEAD": "abc", "origin/main": "abc"}
+    state = ready | {"rev-list": "0", "run": "success"} | change
 
     def capture(*command: str) -> str:
         return state[command[2] if command[1] == "rev-parse" else command[1]]
