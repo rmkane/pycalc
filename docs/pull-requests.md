@@ -41,14 +41,17 @@ both as a Conventional Commit, such as `feat(repl): add variables`, and wrap the
 description at 72 characters. GitHub appends the pull request number to the
 subject. Remove any `Co-authored-by` lines it adds before confirming.
 
-The squashed commit is new, so delete the branch and start the next one from an
-updated `develop`.
+GitHub deletes its copy of the branch after the merge. Delete your local copy too
+and start the next branch from an updated `develop`.
 
 ```sh
 git switch develop
-git pull --ff-only
+git pull --ff-only --prune
 git branch -D feat/short-description
 ```
+
+`-D` is needed because the squashed commit is new, so Git does not recognize the
+branch as merged.
 
 See [Repository settings](repository-settings.md) for the rules GitHub enforces.
 
