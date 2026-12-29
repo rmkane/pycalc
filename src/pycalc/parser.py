@@ -29,19 +29,36 @@ def peek(tokens: Tokens, pos: int) -> str:
     return tokens[pos] if pos < len(tokens) else ""
 
 
+def parse_arguments(
+    tokens: Tokens, pos: int, name: str
+) -> tuple[tuple[Node, ...], int]:
+    """Read exactly the arguments that name takes, starting at its bracket."""
+    arity = FUNCTIONS[name].arity
+    expected = "one argument" if arity == 1 else f"{arity} arguments"
+    arguments: list[Node] = []
+    while len(arguments) < arity:
+        separator = peek(tokens, pos)
+        if separator == ")":
+            raise ParseError(f"{name} requires {expected}", pos)
+        if arguments and separator != ",":
+            raise ParseError(f"expected ',' after {name} argument", pos)
+        if peek(tokens, pos + 1) in (")", ","):
+            raise ParseError(f"{name} requires {expected}", pos + 1)
+        argument, pos = parse_expression(tokens, pos + 1)
+        arguments.append(argument)
+    if peek(tokens, pos) == ",":
+        raise ParseError(f"{name} takes only {expected}", pos)
+    return tuple(arguments), pos
+
+
 def parse_call(tokens: Tokens, pos: int) -> ParseResult:
     name = tokens[pos]
     if peek(tokens, pos + 1) != "(":
         raise ParseError(f"expected '(' after {name}", pos + 1)
-    if peek(tokens, pos + 2) in (")", ","):
-        raise ParseError(f"{name} requires one argument", pos + 2)
-    argument, end = parse_expression(tokens, pos + 2)
-    closing = peek(tokens, end)
-    if closing == ",":
-        raise ParseError(f"{name} takes only one argument", end)
-    if closing != ")":
+    arguments, end = parse_arguments(tokens, pos + 1, name)
+    if peek(tokens, end) != ")":
         raise ParseError(f"expected ')' after {name} argument", end)
-    return CallNode(name, argument), end + 1
+    return CallNode(name, arguments), end + 1
 
 
 def parse_primary(tokens: Tokens, pos: int) -> ParseResult:

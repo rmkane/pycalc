@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from textwrap import fill
 from typing import Final
 
 from .exit_codes import ExitCode
@@ -11,11 +12,14 @@ PROMPT: Final = f"{PROGRAM_NAME}> "
 EXIT_COMMANDS: Final = frozenset({"exit", "quit"})
 HELP_COMMAND: Final = "help"
 WELCOME_MESSAGE: Final = "Type 'help' for help or 'exit' to quit."
+_FUNCTION_HELP: Final = fill(
+    f"Functions: {', '.join(FUNCTIONS)}.", width=79, subsequent_indent="  "
+)
 HELP_TEXT: Final = (
     "Use +, -, *, /, //, %, ^ or **. Group with (), [] or {}.\n"
     f"Constants: {', '.join(CONSTANTS)}. Previous result: ans.\n"
-    f"Functions: {', '.join(FUNCTIONS)}.\n"
-    "Example: (2 + 3) ** 2\n"
+    f"{_FUNCTION_HELP}\n"
+    "Examples: (2 + 3) ** 2, sqrt(9), hypot(3, 4)\n"
     "Type exit or quit, or press Ctrl+D to leave."
 )
 

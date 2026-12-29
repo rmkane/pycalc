@@ -1,5 +1,6 @@
 import json
 import math
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -29,6 +30,15 @@ from pycalc.tokenizer import tokenize
         ("asin(1)", math.pi / 2),
         ("acos(-1)", math.pi),
         ("atan(1)", math.pi / 4),
+        ("hypot(3, 4)", 5),
+        ("hypot(hypot(2, 3), 2*3)", 7),
+        ("atan2(1, -1)", 3 * math.pi / 4),
+        ("min(2, -3)", -3),
+        ("max(2, 1+3)", 4),
+        ("floor(-2.5)", -3),
+        ("ceil(-2.5)", -2),
+        ("degrees(pi)", 180),
+        ("radians(180)", math.pi),
     ],
 )
 def test_math(source: str, expected: float) -> None:
@@ -48,6 +58,14 @@ def test_math(source: str, expected: float) -> None:
         ("2π", 2),
         ("π(2)", 2),
         ("pi(2)", 3),
+        ("hypot()", 7),
+        ("hypot(3)", 8),
+        ("hypot(3,)", 9),
+        ("hypot(,3)", 7),
+        ("hypot(3 4)", 9),
+        ("hypot(3", 8),
+        ("hypot(3,4", 10),
+        ("hypot(3,4,5)", 10),
         ("x.y", 1),
         ("__import__(1)", 1),
     ],
@@ -70,12 +88,13 @@ def test_constant_symbols(symbol: str, name: str) -> None:
     assert calculate(f"2*{symbol}") == calculate(f"2*{name}")
 
 
-def test_abs_preserves_integers() -> None:
-    result = calculate("abs(-3)")
+@pytest.mark.parametrize("source", ["abs(-3)", "floor(3.7)", "ceil(2.1)", "max(3, 2)"])
+def test_integer_results(source: str) -> None:
+    result = calculate(source)
     assert result == 3 and isinstance(result, int)
 
 
-@pytest.mark.parametrize("source", ["exp(1000)", "sin(10^400)"])
+@pytest.mark.parametrize("source", ["exp(1000)", "sin(10^400)", "hypot(10^400, 1)"])
 def test_function_overflow(source: str) -> None:
     with pytest.raises(OverflowError, match="too large for a float"):
         calculate(source)
@@ -84,11 +103,11 @@ def test_function_overflow(source: str) -> None:
 def test_call_ast() -> None:
     assert tokenize("1e3+log(e)") == ("1e3", "+", "log", "(", "e", ")")
     node = parse_source("log(e)")
-    assert node == CallNode("log", NameNode("e"))
+    assert node == CallNode("log", (NameNode("e"),))
     assert json.loads(format_ast(node, "json")) == {
         "type": "call",
         "name": "log",
-        "argument": {"type": "name", "name": "e"},
+        "arguments": [{"type": "name", "name": "e"}],
     }
     for name in FORMATTERS:
         assert "log" in format_ast(node, name)
@@ -109,3 +128,53 @@ def test_signed_name_argument(
 ) -> None:
     assert main([source]) == 0
     assert capsys.readouterr().out == expected
+
+
+@pytest.mark.parametrize(
+    ("output_format", "expected"),
+    [
+        ("sexpr", "(hypot 3 (- 4))"),
+        (
+            "tree",
+            """\
+CallNode("hypot")
+├── LiteralNode(3)
+└── UnaryNode("-")
+    └── LiteralNode(4)""",
+        ),
+        (
+            "yaml",
+            """\
+type: "call"
+name: "hypot"
+arguments:
+  - type: "literal"
+    value: 3
+  - type: "unary"
+    operator: "-"
+    operand:
+      type: "literal"
+      value: 4""",
+        ),
+        (
+            "mermaid",
+            """\
+flowchart TD
+    n0["hypot"]
+    n1["3"]
+    n0 -->|argument 1| n1
+    n2["-"]
+    n3["4"]
+    n2 -->|operand| n3
+    n0 -->|argument 2| n2""",
+        ),
+    ],
+)
+def test_two_argument_formats(output_format: str, expected: str) -> None:
+    assert format_ast(parse_source("hypot(3, -4)"), output_format) == expected
+
+
+def test_two_argument_xml() -> None:
+    root = ET.fromstring(format_ast(parse_source("hypot(3, 4)"), "xml"))
+    values = [node.text for node in root.findall("./arguments/argument/value")]
+    assert values == ["3", "4"]

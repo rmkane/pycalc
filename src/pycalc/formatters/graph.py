@@ -25,12 +25,14 @@ def _diagram(root: Node, *, mermaid: bool) -> str:
                 ("left", node.left),
                 ("right", node.right),
             )
-        else:
-            children = (
-                (("argument", node.argument),)
-                if isinstance(node, CallNode)
-                else (("operand", node.operand),)
+        elif isinstance(node, CallNode):
+            numbered = len(node.arguments) > 1
+            children = tuple(
+                (f"argument {index}" if numbered else "argument", argument)
+                for index, argument in enumerate(node.arguments, start=1)
             )
+        else:
+            children = (("operand", node.operand),)
         for role, child in children:
             target = visit(child)
             if mermaid:

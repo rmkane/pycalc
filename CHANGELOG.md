@@ -20,6 +20,8 @@
 - Include a `py.typed` marker for Python type checkers.
 - Evaluate `pi`, `e`, `tau`, `sqrt`, `sin`, `cos`, and `log`.
 - Evaluate `abs`, `cbrt`, `exp`, `log10`, `tan`, `asin`, `acos`, and `atan`.
+- Evaluate `floor`, `ceil`, `degrees`, and `radians`, plus `min`, `max`, `hypot`,
+  and `atan2` with two arguments.
 - Accept `π` and `τ` as symbols for `pi` and `tau`.
 - Reuse the previous result in the REPL with `ans`.
 - Recall REPL input across terminal sessions. Set `PYCALC_HISTORY` to move
@@ -30,6 +32,8 @@
 
 ### Changed
 
+- Hold function arguments in `CallNode.arguments`. JSON, YAML, and XML ASTs
+  list them under `arguments` instead of `argument`.
 - Reject fractional powers of negative numbers instead of returning complex
   results. `Number` is now `int | float`.
 - Accept only the digits `0` through `9` in numbers.

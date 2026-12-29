@@ -99,6 +99,7 @@ See [output formats](command-line.md#choose-an-output-format) for examples.
 
 The parser recognizes names and function calls as primary expressions.
 `NameNode` keeps a symbolic constant or `ans`. `CallNode` holds a function name
-and its argument. The evaluator resolves [constants and functions](math-functions.md)
+and a tuple of arguments. The function table records how many arguments each
+function takes, and the parser rejects any other count. The evaluator resolves [constants and functions](math-functions.md)
 through read-only mappings. The REPL passes its previous result explicitly,
 so library calls and batch calculations share no mutable session state.

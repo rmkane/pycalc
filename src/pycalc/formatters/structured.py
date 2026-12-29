@@ -5,7 +5,7 @@ from xml.etree import ElementTree as ET
 
 from ..ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
 
-type Fields = dict[str, str | int | float | Fields]
+type Fields = dict[str, str | int | float | Fields | list[Fields]]
 
 
 def _fields(node: Node) -> Fields:
@@ -14,8 +14,12 @@ def _fields(node: Node) -> Fields:
             return {"type": "literal", "value": value}
         case NameNode(name):
             return {"type": "name", "name": name}
-        case CallNode(name, argument):
-            return {"type": "call", "name": name, "argument": _fields(argument)}
+        case CallNode(name, arguments):
+            return {
+                "type": "call",
+                "name": name,
+                "arguments": [_fields(argument) for argument in arguments],
+            }
         case UnaryNode(op, operand):
             return {"type": "unary", "operator": op, "operand": _fields(operand)}
         case BinaryNode(op, left, right):
@@ -34,11 +38,18 @@ def format_json(node: Node) -> str:
 
 
 def _yaml_lines(fields: Fields, indent: str = "") -> Iterator[str]:
-    # The AST schema uses only fixed keys, nested mappings and scalar values.
+    # The AST schema uses only fixed keys, nested mappings, lists of
+    # mappings, and scalar values.
     for key, value in fields.items():
         if isinstance(value, dict):
             yield f"{indent}{key}:"
             yield from _yaml_lines(value, indent + "  ")
+        elif isinstance(value, list):
+            yield f"{indent}{key}:"
+            for item in value:
+                first, *rest = _yaml_lines(item, indent + "    ")
+                yield f"{indent}  - {first.lstrip()}"
+                yield from rest
         else:
             scalar = json.dumps(value, allow_nan=False)
             # Older YAML readers require a decimal point in scientific notation.
@@ -56,6 +67,9 @@ def _xml_fields(parent: ET.Element, fields: Fields) -> None:
         child = ET.SubElement(parent, key)
         if isinstance(value, dict):
             _xml_fields(child, value)
+        elif isinstance(value, list):
+            for item in value:
+                _xml_fields(ET.SubElement(child, "argument"), item)
         else:
             child.text = str(value)
 

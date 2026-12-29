@@ -14,7 +14,8 @@ def format_sexpr(node: Node) -> str:
     if isinstance(node, NameNode):
         return node.name
     if isinstance(node, CallNode):
-        return f"({node.name} {format_sexpr(node.argument)})"
+        arguments = " ".join(map(format_sexpr, node.arguments))
+        return f"({node.name} {arguments})"
     if isinstance(node, UnaryNode):
         return f"({node.op} {format_sexpr(node.operand)})"
     return f"({node.op} {format_sexpr(node.left)} {format_sexpr(node.right)})"

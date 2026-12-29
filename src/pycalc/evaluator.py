@@ -1,4 +1,5 @@
 import math
+from collections.abc import Sequence
 from typing import assert_never
 
 from .ast import BinaryNode, CallNode, LiteralNode, NameNode, Node, UnaryNode
@@ -34,17 +35,18 @@ def _evaluate_operand(
             return _check_result(ans)
         case NameNode(name):
             return CONSTANTS[name]
-        case CallNode(name, argument):
-            return _check_result(_call(name, evaluate(argument, ans=ans)))
+        case CallNode(name, arguments):
+            values = [evaluate(argument, ans=ans) for argument in arguments]
+            return _check_result(_call(name, values))
         case UnaryNode(op, operand):
             return UNARY_OPERATORS[op](evaluate(operand, ans=ans))
         case _:
             assert_never(node)
 
 
-def _call(name: str, argument: Number) -> Number:
+def _call(name: str, arguments: Sequence[Number]) -> Number:
     try:
-        return FUNCTIONS[name](argument)
+        return FUNCTIONS[name].compute(*arguments)
     except ValueError as error:
         raise ValueError(f"{name}: {error}") from error
     except OverflowError as error:

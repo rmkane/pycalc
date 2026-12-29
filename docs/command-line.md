@@ -174,7 +174,8 @@ A unary node has `type`, `operator`, and `operand`. A binary node has `type`,
 Both diagram formats label edges with the operand role.
 
 A named constant appears as a `name` node. A function call has type `call`
-and fields `name` and `argument`.
+and fields `name` and `arguments`, which is a list. XML wraps each item in an
+`<argument>` element.
 
 ## Inspect tokens
 

@@ -32,7 +32,7 @@ class NameNode:
 @dataclass(frozen=True, slots=True)
 class CallNode:
     name: str
-    argument: Node
+    arguments: tuple[Node, ...]
 
 
 type Node = LiteralNode | UnaryNode | BinaryNode | NameNode | CallNode

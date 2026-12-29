@@ -18,7 +18,7 @@ def test_session(
     assert main(args) == 0
     output = capsys.readouterr()
     assert output.out.splitlines()[0] == f"pycalc {version('pycalc')}"
-    assert "Example:" in output.out
+    assert "Examples:" in output.out
     assert all(name in output.out for name in (*CONSTANTS, *FUNCTIONS))
     assert "Error: division by zero" in output.err
     assert "pycalc> 7\n" in output.out

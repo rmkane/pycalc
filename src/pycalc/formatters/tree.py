@@ -17,8 +17,10 @@ def _tree_lines(node: Node, prefix: str, branch: str) -> Iterator[str]:
         case NameNode(name):
             yield f'{prefix}{branch}NameNode("{name}")'
             return
-        case UnaryNode(op, operand) | CallNode(op, operand):
-            children: tuple[Node, ...] = (operand,)
+        case CallNode(op, arguments):
+            children: tuple[Node, ...] = arguments
+        case UnaryNode(op, operand):
+            children = (operand,)
         case BinaryNode(op, left, right):
             children = (left, right)
         case _:
