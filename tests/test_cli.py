@@ -14,6 +14,23 @@ def test_arguments(args: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out == "-4\n"
 
 
+@pytest.mark.parametrize("terminal", [True, False])
+def test_missing_expression(
+    terminal: bool, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    stream = io.StringIO("3*2" if terminal else "  \n")
+    monkeypatch.setattr(stream, "isatty", lambda: terminal)
+    monkeypatch.setattr(sys, "stdin", stream)
+    with pytest.raises(SystemExit) as exc:
+        main([])
+    assert exc.value.code == 2
+    output = capsys.readouterr()
+    assert not output.out
+    assert "usage: pycalc" in output.err
+    assert "'3*2'" in output.err
+    assert "-i" in output.err
+
+
 def test_stdin(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

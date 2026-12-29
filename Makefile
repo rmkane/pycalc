@@ -44,8 +44,8 @@ upgrade: ## Upgrade locked dependencies and sync the environment
 version: ## Print the installed calculator version
 	@uv run pycalc --version
 
-run: ## Start the calculator
-	@uv run pycalc
+run: ## Start the interactive calculator
+	@uv run pycalc -i
 
 calc: ## Evaluate a single expression from EXPR
 	@uv run pycalc -- "$$EXPR"

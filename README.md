@@ -12,7 +12,7 @@ from the repository root.
 ```sh
 make install
 uv run pycalc '(2 + 3) * 4'  # prints 20
-make run                     # opens the interactive prompt in a terminal
+uv run pycalc -i             # opens the interactive prompt, like make run
 ```
 
 At the prompt, enter an expression, type `help` for examples, or `exit` to quit.

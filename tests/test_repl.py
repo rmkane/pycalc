@@ -7,12 +7,11 @@ import pytest
 from pycalc.cli import main
 
 
-@pytest.mark.parametrize("args", [[], ["-i"], ["--interactive"]])
+@pytest.mark.parametrize("args", [["-i"], ["--interactive"]])
 def test_session(
     args: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     stream = io.StringIO("\nhelp\n1/0\n3+4\nquit\n999\n")
-    monkeypatch.setattr(stream, "isatty", lambda: not args)
     monkeypatch.setattr(sys, "stdin", stream)
     assert main(args) == 0
     output = capsys.readouterr()

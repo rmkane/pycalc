@@ -4,6 +4,8 @@
 
 Run commands from the project root. Quote the expression so the shell passes
 parentheses and multiplication signs through to pycalc.
+If Zsh reports `no matches found: 3*2`, use `uv run pycalc '3*2'`.
+Without quotes, the shell treats `*` as a filename wildcard.
 
 ```sh
 uv run pycalc '2 * (3 + 4)'   # 14
@@ -20,7 +22,9 @@ is `uv run python -m pycalc`. To use the shorter `pycalc` command, see
 
 ## Work at the prompt
 
-Run `make run` or `uv run pycalc` in a terminal. Each line is independent.
+Run `uv run pycalc -i` or `make run`. Running `uv run pycalc` alone in a
+terminal prints usage guidance and exits with status 2. Each line in the
+interactive session is independent.
 After a calculation error, you can correct the expression and continue.
 
 ```text

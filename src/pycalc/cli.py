@@ -31,10 +31,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-V", "--version", action="version", version=VERSION_LABEL)
     parser.add_argument(
-        "-i", "--interactive", action="store_true", help="force interactive mode"
+        "-i", "--interactive", action="store_true", help="start an interactive session"
     )
     parser.add_argument(
-        "expression", nargs="*", help="omit to start a session or read piped input"
+        "expression", nargs="*", help="expression to evaluate (or pipe one to stdin)"
     )
     return parser
 
@@ -53,6 +53,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.interactive:
             parser.error("--interactive cannot be combined with an expression")
         return run_expression(" ".join(options.expression))
-    if options.interactive or sys.stdin.isatty():
+    if options.interactive:
         return run_repl(run_expression)
-    return run_expression(sys.stdin.read())
+    source = "" if sys.stdin.isatty() else sys.stdin.read()
+    if not source.strip():
+        parser.error(
+            "provide an expression like '3*2', pipe one in, or use -i for the REPL"
+        )
+    return run_expression(source)
