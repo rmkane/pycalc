@@ -1,6 +1,6 @@
 [project]
 name = "pycalc"
-version = "0.2.0"
+version = "0.3.0"
 description = "Evaluate arithmetic expressions from arguments or standard input."
 readme = "README.md"
 license = "GPL-3.0-only"
