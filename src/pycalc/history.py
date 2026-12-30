@@ -1,7 +1,7 @@
 """Input history for terminal sessions."""
 
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Final
@@ -12,7 +12,7 @@ HISTORY_LIMIT: Final = 500
 
 
 @contextmanager
-def session_history() -> Iterator[None]:
+def session_history() -> Generator[None]:
     """Persist terminal history when readline and a writable path are available."""
     readline = load_readline()
     if readline is None:

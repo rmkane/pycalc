@@ -1,6 +1,6 @@
 """Tab completion for terminal sessions."""
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable
 from contextlib import contextmanager
 
 from .terminal import load_readline
@@ -14,7 +14,7 @@ def find_matches(text: str, names: Iterable[str]) -> list[str]:
 
 
 @contextmanager
-def tab_completion(candidates: Candidates) -> Iterator[None]:
+def tab_completion(candidates: Candidates) -> Generator[None]:
     """Complete names with Tab when the session has line editing.
 
     ``candidates`` receives the input before the current word and returns the names
