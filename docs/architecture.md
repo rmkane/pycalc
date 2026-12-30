@@ -68,6 +68,9 @@ one-shot invocation returns a failure status from
 [`history.py`](../src/pycalc/history.py) wraps the session in a context manager
 that enables line editing and persists terminal input. A missing `readline`
 or unusable history file leaves the calculator running without persistence.
+[`completion.py`](../src/pycalc/completion.py) adds Tab completion the same way.
+The REPL supplies the names that are valid at the cursor. Both use
+[`terminal.py`](../src/pycalc/terminal.py) to load `readline`.
 
 In [batch mode](batch-mode.md), [`batch.py`](../src/pycalc/batch.py)
 calls `calculate` for each input line. It passes a lazy stream of records to

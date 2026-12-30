@@ -1,25 +1,21 @@
 """Input history for terminal sessions."""
 
 import os
-import sys
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Final
+
+from .terminal import load_readline
 
 HISTORY_LIMIT: Final = 500
 
 
 @contextmanager
-def session_history() -> Iterator[None]:
+def session_history() -> Generator[None]:
     """Persist terminal history when readline and a writable path are available."""
-    if not sys.stdin.isatty() or not sys.stdout.isatty():
-        yield
-        return
-    try:
-        # Importing readline enables line editing even without a history file.
-        import readline
-    except ImportError:
+    readline = load_readline()
+    if readline is None:
         yield
         return
     location = os.environ.get("PYCALC_HISTORY", "~/.pycalc_history")

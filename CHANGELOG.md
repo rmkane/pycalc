@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Complete function, constant, variable, and command names with Tab at the
+  interactive prompt.
+
 ## 0.2.0 - 2026-12-29
 
 ### Added

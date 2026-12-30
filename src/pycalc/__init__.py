@@ -37,7 +37,9 @@ These modules provide the command line.
 
 - `pycalc.cli` reads options and runs one calculation.
 - `pycalc.repl` runs the interactive prompt.
+- `pycalc.completion` completes names with Tab.
 - `pycalc.history` saves the prompt's input history.
+- `pycalc.terminal` loads line editing for both.
 - `pycalc.batch` evaluates many lines.
 - `pycalc.formatters` renders syntax trees.
 - `pycalc.output` writes results.
