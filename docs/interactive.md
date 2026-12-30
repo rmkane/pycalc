@@ -25,6 +25,7 @@ After an error, correct the expression and continue.
 | `help` | Show operators, constants, functions, and examples |
 | `vars` | List variables and their values |
 | `reset` | Clear all variables and `ans` |
+| Tab | Complete a name, as in `sq` to `sqrt(` |
 | Up or Down | Recall earlier input when Python provides `readline` |
 | Ctrl+C | Cancel the current input |
 | `exit`, `quit`, or Ctrl+D at an empty prompt | End the session |
@@ -59,6 +60,15 @@ Variables last until `reset` or the end of the session. They exist only at the
 prompt, not in one-shot calculations, [batch mode](batch-mode.md), or the
 [Python API](python-api.md). Assignment is also unavailable with `--ast` and
 `--tokens`.
+
+## Complete names with Tab
+
+Press Tab to finish a constant, function, or variable name. Functions include the
+opening bracket. If several names match, Tab completes the part they share and
+lists the choices. Commands such as `vars` complete only at the start of a line.
+
+Completion needs a terminal and `readline`, like history. Without them, Tab has
+no special effect.
 
 ## Keep input history
 

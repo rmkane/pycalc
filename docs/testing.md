@@ -24,6 +24,7 @@ lint, and coverage.
 | An AST output format | `tests/test_formatters.py` |
 | Command-line options | `tests/test_cli.py` |
 | The interactive prompt | `tests/test_repl.py` |
+| Tab completion | `tests/test_completion.py` |
 | Batch mode | `tests/test_batch.py` |
 
 Each row in `tests/test_examples.py` gives an expression, its syntax tree, and

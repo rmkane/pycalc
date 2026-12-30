@@ -2,13 +2,14 @@
 
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from textwrap import fill
 from typing import Final
 
+from .completion import tab_completion
 from .exit_codes import ExitCode
-from .functions import BUILTIN_NAMES, CONSTANTS, FUNCTIONS
+from .functions import BUILTIN_NAMES, CONSTANTS, FUNCTIONS, PREVIOUS_RESULT
 from .history import session_history
 from .operators import Number
 from .output import format_number
@@ -23,15 +24,10 @@ EXIT_COMMANDS: Final = frozenset({"exit", "quit"})
 HELP_COMMAND: Final = "help"
 VARIABLES_COMMAND: Final = "vars"
 RESET_COMMAND: Final = "reset"
-RESERVED_NAMES: Final = frozenset(
-    {
-        *BUILTIN_NAMES,
-        *EXIT_COMMANDS,
-        HELP_COMMAND,
-        VARIABLES_COMMAND,
-        RESET_COMMAND,
-    }
+COMMANDS: Final = frozenset(
+    {*EXIT_COMMANDS, HELP_COMMAND, VARIABLES_COMMAND, RESET_COMMAND}
 )
+RESERVED_NAMES: Final = BUILTIN_NAMES | COMMANDS
 WELCOME_MESSAGE: Final = "Type 'help' for help or 'exit' to quit."
 _FUNCTION_HELP: Final = fill(
     f"Functions: {', '.join(FUNCTIONS)}.", width=79, subsequent_indent="  "
@@ -79,6 +75,19 @@ def format_variables(variables: Names) -> str:
     )
 
 
+def completion_candidates(before: str, variables: Names) -> Iterable[str]:
+    """Return the names that can follow the input typed so far.
+
+    Commands are complete lines, so they are offered only for the first word.
+    """
+    if not before.strip():
+        yield from COMMANDS
+    yield from CONSTANTS
+    yield PREVIOUS_RESULT
+    yield from (f"{name}(" for name in FUNCTIONS)
+    yield from variables
+
+
 def calculate_line(
     source: str, session: Session, run_expression: RunExpression
 ) -> Session:
@@ -122,16 +131,19 @@ def run_repl(run_expression: RunExpression, *, inspecting: bool = False) -> Exit
     session = Session()
     print(VERSION_LABEL)
     print(WELCOME_MESSAGE)
-    while True:
-        try:
-            source = input(PROMPT)
-            if source.strip() in EXIT_COMMANDS:
+    with tab_completion(
+        lambda before: completion_candidates(before, session.variables)
+    ):
+        while True:
+            try:
+                source = input(PROMPT)
+                if source.strip() in EXIT_COMMANDS:
+                    return ExitCode.SUCCESS
+                session = run_line(source, session, run_expression, inspecting)
+            except ValueError as error:
+                print(f"Error: {error}", file=sys.stderr)
+            except EOFError:
+                print()
                 return ExitCode.SUCCESS
-            session = run_line(source, session, run_expression, inspecting)
-        except ValueError as error:
-            print(f"Error: {error}", file=sys.stderr)
-        except EOFError:
-            print()
-            return ExitCode.SUCCESS
-        except KeyboardInterrupt:
-            print()
+            except KeyboardInterrupt:
+                print()
