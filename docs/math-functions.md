@@ -47,7 +47,8 @@ is the length of the hypotenuse of a right triangle with legs `x` and `y`.
 The inverse functions `asin`, `acos`, `atan`, and `atan2` return radians.
 `atan2(y, x)` takes `y` first and gives the angle of the point `(x, y)` in the
 correct quadrant. For an angle in degrees, use `sin(radians(30))`. As with other
-[floating-point results](expressions.md#numeric-results), trigonometric results can have small rounding errors.
+[floating-point results](expressions.md#numeric-results), trigonometric results
+can have small rounding errors.
 
 The [Python API](python-api.md) raises `ValueError` for domain errors such as
 `sqrt(-1)` and `log(0)`, and `OverflowError` for results too large for a float,

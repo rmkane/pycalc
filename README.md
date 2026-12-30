@@ -29,6 +29,13 @@ uv run pycalc -i             # opens the interactive prompt, like make run
 
 At the prompt, enter an expression, type `help` for examples, or `exit` to quit.
 
+```text
+pycalc> r = 5
+5
+pycalc> π * r^2
+78.53981633974483
+```
+
 ## Documentation
 
 ### Use pycalc
