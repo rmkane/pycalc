@@ -1,3 +1,5 @@
+"""Calculation of a syntax tree's value."""
+
 import math
 from collections.abc import Sequence
 from typing import assert_never
@@ -9,6 +11,12 @@ from .operators import BINARY_OPERATORS, UNARY_OPERATORS, Number
 
 
 def evaluate(node: Node, *, ans: Number | None = None) -> Number:
+    """Calculate the value of a syntax tree.
+
+    ``ans`` is the previous result, or None when there is none. Raises ValueError
+    for values outside a function's domain and ArithmeticError for division by
+    zero or results beyond the numeric limits.
+    """
     # Operator chains build left-deep trees. Walk that side without recursion
     # so a long sum is not mistaken for deep nesting.
     pending: list[BinaryNode] = []

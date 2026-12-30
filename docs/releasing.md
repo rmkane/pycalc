@@ -28,9 +28,10 @@ bump for breaking changes. Before 1.0, use a minor bump for breaking changes too
 2. In the [changelog](../CHANGELOG.md), move the unreleased entries under a
    heading such as `## 0.2.0 - 2027-01-05`. Leave an empty Unreleased section
    above it.
-3. Update the version in the [README](../README.md) install command.
+3. Update the version in the install commands in the [README](../README.md) and
+   the [Python API](python-api.md#install-the-library) article.
 4. Run `make check` and `make dist-check`.
-5. Commit `pyproject.toml`, `uv.lock`, the changelog, and the README with a
+5. Commit `pyproject.toml`, `uv.lock`, the changelog, and both articles with a
    message such as `chore(release): prepare v0.2.0`.
 
 Push the commit to both branches in one step.

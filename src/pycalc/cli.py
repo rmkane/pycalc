@@ -1,3 +1,5 @@
+"""Command-line options, one-shot calculations, and error reporting."""
+
 import argparse
 import json
 import os
@@ -30,6 +32,7 @@ _SIGNED_OPERAND: Final = re.compile(rf"^-+(?:[\d.(\[{{+\s]|(?:{_NAMES})\b)")
 def _render(
     source: str, ans: Number | None, variables: Names | None, mode: str | None
 ) -> Number | str:
+    """Return the answer, or the text of the tokens or syntax tree for a mode."""
     if mode == "tokens":
         return json.dumps(tokenize(source))
     node = parse_with_names(source, variables)
@@ -46,6 +49,15 @@ def run_expression(
     mode: str | None = None,
     output: Path | None = None,
 ) -> Number | str | None:
+    """Evaluate or inspect an expression, then write the result.
+
+    ``mode`` is None to evaluate, "tokens" to list tokens, or an AST format name.
+    ``variables`` is None where names cannot be assigned. The result goes to
+    ``output``, or to standard output if it is None.
+
+    Returns None after reporting an expression or calculation error on standard
+    error. Failures to write the result raise OSError.
+    """
     try:
         result = _render(source, ans, variables, mode)
         text = result if isinstance(result, str) else format_number(result)
@@ -64,6 +76,7 @@ def run_expression(
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Define the command-line options and their help text."""
     parser = argparse.ArgumentParser(
         prog=PROGRAM_NAME,
         allow_abbrev=False,
@@ -107,6 +120,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def normalize_args(args: Sequence[str]) -> list[str]:
+    """Mark arguments such as ``-2^2`` so argparse does not read them as options.
+
+    Each marked argument gains a leading space. The value after ``-o`` or
+    ``--output`` is left alone because it is a file name.
+    """
     # Whitespace is ignored by the tokenizer and protects signed operands
     # from argparse option handling, including in split expressions.
     return [
@@ -121,6 +139,7 @@ def normalize_args(args: Sequence[str]) -> list[str]:
 def _validate_options(
     parser: argparse.ArgumentParser, options: argparse.Namespace
 ) -> None:
+    """Exit with a usage error if --lines, --format, or --ast conflict."""
     if options.lines:
         if options.ast or options.tokens or options.expression not in ([], ["-"]):
             parser.error("--lines expects stdin and cannot inspect expressions")
@@ -133,6 +152,7 @@ def _validate_options(
 
 
 def _dispatch(argv: Sequence[str] | None) -> ExitCode:
+    """Parse the arguments and run batch, interactive, or one-shot mode."""
     parser = build_parser()
     args = sys.argv[1:] if argv is None else argv
     options = parser.parse_args(normalize_args(args))
@@ -167,6 +187,11 @@ def _dispatch(argv: Sequence[str] | None) -> ExitCode:
 
 
 def main(argv: Sequence[str] | None = None) -> ExitCode:
+    """Run pycalc and return its exit status.
+
+    ``argv`` defaults to the process arguments. Interrupts, closed pipes, and file
+    errors become exit statuses. Invalid options raise SystemExit from argparse.
+    """
     try:
         return _dispatch(argv)
     except KeyboardInterrupt:

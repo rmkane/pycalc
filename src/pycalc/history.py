@@ -1,3 +1,5 @@
+"""Input history for terminal sessions."""
+
 import os
 import sys
 from collections.abc import Iterator

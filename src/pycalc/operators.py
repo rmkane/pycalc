@@ -1,3 +1,5 @@
+"""Operator precedence groups and their arithmetic."""
+
 import operator
 from collections.abc import Callable, Mapping
 from types import MappingProxyType

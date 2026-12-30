@@ -39,7 +39,7 @@ upgrade: ## Upgrade locked dependencies and sync the environment
 
 ##@ Development
 
-.PHONY: run calc format version
+.PHONY: run calc format version docs
 
 version: ## Print the installed calculator version
 	@uv run pycalc --version
@@ -53,6 +53,15 @@ calc: ## Evaluate a single expression from EXPR
 format: ## Format Python files with Ruff
 	@printf "$(YELLOW)==>$(RESET) Formatting Python files\n"
 	uv run ruff format .
+
+# pdoc skips modules that pycalc does not export, so name each one.
+MODULES := $(filter-out %.__init__ %.__main__,\
+	$(patsubst src/pycalc/%.py,pycalc.%,$(wildcard src/pycalc/*.py)))
+
+docs: ## Generate HTML code reference in site/
+	uv run --locked --with 'pdoc>=16,<17' pdoc \
+		pycalc pycalc.formatters $(MODULES) --output-directory site
+	@printf "Open site/index.html to browse the code reference.\n"
 
 ##@ Packaging
 
@@ -104,12 +113,12 @@ clean: ## Remove untracked build artifacts and tool caches
 	@printf "$(YELLOW)==>$(RESET) Cleaning build artifacts\n"
 	git clean -fdx -- \
 		':(glob)**/__pycache__' ':(glob)**/*.py[co]' ':(glob)**/*.egg-info' \
-		':(top)build' ':(top)dist' ':(top)wheels' \
+		':(top)build' ':(top)dist' ':(top)wheels' ':(top)site' \
 		':(top).mypy_cache' ':(top).pytest_cache' ':(top).ruff_cache' \
 		':(top).coverage' ':(top)htmlcov' ':(exclude,top).venv'
 	find . \( -name .git -o -name .venv \) -prune -o -type d \
 		\( -name __pycache__ -o -name '*.egg-info' -o -path ./build \
-		-o -path ./dist -o -path ./wheels -o -path ./.mypy_cache \
+		-o -path ./dist -o -path ./wheels -o -path ./site -o -path ./.mypy_cache \
 		-o -path ./.pytest_cache -o -path ./.ruff_cache -o -path ./htmlcov \) \
 		-prune -exec find {} -depth -type d -empty -delete \;
 

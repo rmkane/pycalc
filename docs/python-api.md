@@ -4,7 +4,17 @@ Use `calculate(source: str) -> Number` to evaluate a single expression.
 The function returns a value without printing or reading from the terminal.
 The public type alias `Number` represents `int | float`.
 
-From the repository root, start Python with `uv run python`.
+## Install the library
+
+Add pycalc to a uv project.
+
+```sh
+uv add git+https://github.com/rmkane/pycalc@v0.1.0
+```
+
+To try it from a checkout instead, start Python with `uv run python`.
+
+## Calculate a result
 
 ```pycon
 >>> from pycalc import calculate

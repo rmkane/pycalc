@@ -53,6 +53,28 @@ git branch -D feat/short-description
 `-D` is needed because the squashed commit is new, so Git does not recognize the
 branch as merged.
 
+### Clean up every merged branch
+
+This optional alias deletes all local branches whose GitHub branch is gone.
+
+```sh
+git config --global alias.tidy '!git fetch --prune && git for-each-ref --format "%(refname:short) %(upstream:track)" refs/heads | awk "\$2 == \"[gone]\" {print \$1}" | xargs git branch -D'
+```
+
+Run it from `develop` after merging.
+
+```sh
+git switch develop
+git pull --ff-only
+git tidy
+```
+
+It keeps branches that were never pushed or are still on GitHub. A branch also
+counts as gone if its pull request was closed and the branch deleted without
+merging. To preview, run `git fetch --prune`, then look for `gone` in the output
+of `git branch -vv`. To restore a branch, use the hash that Git prints when
+deleting it, as in `git branch feat/short-description a1b2c3d`.
+
 See [Repository settings](repository-settings.md) for the rules GitHub enforces.
 
 ## Dependency updates

@@ -5,7 +5,7 @@ store values in variables.
 
 ## Start a session
 
-Run `uv run pycalc -i` or `make run`. Running `uv run pycalc` alone in a
+Run `uv run pycalc -i`, `uv run pycalc --interactive`, or `make run`. Running `uv run pycalc` alone in a
 terminal prints usage guidance and exits with status 2.
 
 ```text

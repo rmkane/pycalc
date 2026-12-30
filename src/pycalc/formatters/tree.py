@@ -1,3 +1,5 @@
+"""The default indented tree format."""
+
 from collections.abc import Iterator
 from typing import assert_never
 

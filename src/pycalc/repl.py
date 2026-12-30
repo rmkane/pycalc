@@ -1,3 +1,5 @@
+"""The interactive prompt, its commands, and its variables."""
+
 import re
 import sys
 from collections.abc import Callable
@@ -69,6 +71,7 @@ def split_assignment(source: str) -> tuple[str, str]:
 
 
 def format_variables(variables: Names) -> str:
+    """List each variable with its value, or explain how to assign one."""
     if not variables:
         return "No variables. Assign one with r = 5."
     return "\n".join(
@@ -112,6 +115,10 @@ def run_line(
 
 @session_history()
 def run_repl(run_expression: RunExpression, *, inspecting: bool = False) -> ExitCode:
+    """Read and run lines until the user exits.
+
+    ``inspecting`` turns off assignment, for sessions that show tokens or trees.
+    """
     session = Session()
     print(VERSION_LABEL)
     print(WELCOME_MESSAGE)

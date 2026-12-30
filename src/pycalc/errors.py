@@ -1,3 +1,6 @@
+"""Exceptions that locate syntax errors, and messages for users."""
+
+
 def describe_error(error: Exception) -> str:
     """Return a user-facing message, replacing Python's recursion wording."""
     if isinstance(error, RecursionError):
@@ -14,7 +17,12 @@ class ParseError(ValueError):
 
 
 class ExpressionError(ValueError):
-    """A syntax error with a one-based source line and column."""
+    """A syntax error with its position in the source.
+
+    ``line`` and ``column`` count from one. ``text`` is the affected source line
+    without its line break. An error at the end of the input points just past the
+    last token.
+    """
 
     def __init__(self, message: str, source: str, offset: int) -> None:
         self.line = source.count("\n", 0, offset) + 1

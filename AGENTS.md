@@ -12,6 +12,8 @@
 
 - Keep functions small and focused on one responsibility. Annotate parameters
   and return types, and use names that describe their purpose.
+- Give public modules, classes, and functions a short docstring. Explain what the
+  signature does not show, such as errors raised or what `None` means.
 - Separate concerns. Keep tokenization, parsing, evaluation, and formatting
   independent. Let the CLI and REPL handle input, output, and exit status.
 - Prefer pure functions. Pass dependencies explicitly, return results, and

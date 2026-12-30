@@ -1,3 +1,5 @@
+"""Diagram formats: Graphviz DOT and Mermaid."""
+
 from itertools import count
 
 from ..ast import BinaryNode, CallNode, LiteralNode, NameNode, Node
@@ -48,8 +50,10 @@ def _diagram(root: Node, *, mermaid: bool) -> str:
 
 
 def format_dot(node: Node) -> str:
+    """Render a tree as a Graphviz directed graph."""
     return _diagram(node, mermaid=False)
 
 
 def format_mermaid(node: Node) -> str:
+    """Render a tree as a Mermaid flowchart."""
     return _diagram(node, mermaid=True)

@@ -37,7 +37,7 @@ AST format.
 
 - Local links and section anchors must resolve.
 - The README must link to every article.
-- Python examples must run.
+- Python examples in articles and in the public API's docstrings must run.
 - Commands shown with a `$` prompt must print the output below them.
 - Result tables for [expressions](expressions.md) and
   [functions](math-functions.md) must match real answers.

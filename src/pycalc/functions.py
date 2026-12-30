@@ -1,3 +1,5 @@
+"""Built-in constants and functions."""
+
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass

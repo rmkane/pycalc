@@ -1,3 +1,5 @@
+"""Data formats: JSON, YAML, and XML."""
+
 import json
 from collections.abc import Iterator
 from typing import assert_never
@@ -34,6 +36,7 @@ def _fields(node: Node) -> Fields:
 
 
 def format_json(node: Node) -> str:
+    """Render a tree as nested JSON objects."""
     return json.dumps(_fields(node), indent=2, allow_nan=False)
 
 
@@ -59,6 +62,7 @@ def _yaml_lines(fields: Fields, indent: str = "") -> Iterator[str]:
 
 
 def format_yaml(node: Node) -> str:
+    """Render a tree as nested YAML mappings."""
     return "\n".join(_yaml_lines(_fields(node)))
 
 
@@ -75,6 +79,7 @@ def _xml_fields(parent: ET.Element, fields: Fields) -> None:
 
 
 def format_xml(node: Node) -> str:
+    """Render a tree as XML with an ``<ast>`` root."""
     root = ET.Element("ast")
     _xml_fields(root, _fields(node))
     ET.indent(root)

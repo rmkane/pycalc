@@ -1,3 +1,5 @@
+"""Exit statuses for the command line."""
+
 from enum import IntEnum
 
 

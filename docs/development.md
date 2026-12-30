@@ -48,6 +48,13 @@ stale after an intentional dependency edit, run `uv lock` and review the diff.
 See [Testing](testing.md) for running part of the suite and adding tests, and
 [Architecture](architecture.md) for how the code fits together.
 
+## Browse the code reference
+
+Run `make docs` to generate searchable HTML pages from the docstrings and type
+hints, then open `site/index.html`. The target downloads
+[pdoc](https://pdoc.dev) when needed without adding it to the project. Git
+ignores the generated pages, so run it again after changing the code.
+
 ## Manage dependencies
 
 Keep project settings in `pyproject.toml`. Use `uv add` for runtime dependencies
