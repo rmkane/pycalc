@@ -32,6 +32,7 @@ These modules define the language.
 - `pycalc.functions` holds constants and functions.
 - `pycalc.limits` holds size limits.
 - `pycalc.errors` holds syntax errors and user messages.
+- `pycalc.suggestions` finds the closest match for a misspelled name.
 
 These modules provide the command line.
 
