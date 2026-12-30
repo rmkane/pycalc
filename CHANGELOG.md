@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-29
+
 ### Added
 
 - Store values at the interactive prompt with `r = 5`. List variables with

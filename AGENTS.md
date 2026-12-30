@@ -47,8 +47,8 @@
 
 ## Git
 
-- Branch from `develop` and open pull requests into it. Commit directly to `main`
-  only to prepare a release, following `docs/releasing.md`.
+- Branch from `develop` and open pull requests into it. Never commit
+  directly to `main`. It only fast-forwards to `develop` during a release.
 - Rebase on `develop` instead of merging it. Keep history linear.
 - Pull requests are squashed. Write the title and description as a commit message
   that follows the rules below.

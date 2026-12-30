@@ -9,7 +9,7 @@ and the [release steps](releasing.md).
 | Branch | Purpose |
 | --- | --- |
 | `develop` | Default branch. Pull requests merge here. |
-| `main` | Released code. Releases are prepared and tagged here. |
+| `main` | Released code. It catches up to `develop` at each release and is tagged here. |
 | `coverage-badge` | Coverage data written by CI. Do not edit it by hand. |
 
 Making `develop` the default means new pull requests target it, `Closes #12`
@@ -30,17 +30,12 @@ not move the protection.
 | Allowed merge method | Squash | Not applicable |
 | Require status checks | Yes | No |
 | Require branches to be up to date | Yes | No |
-| Bypass list | Repository admin | Empty |
 
-### Release bypass
+The bypass lists are empty, so the rules also apply to the repository owner.
 
-A release commit is made on `main` and must reach `develop` unchanged. A pull
-request cannot do that, because squashing creates a new commit and the branches
-would diverge. The admin bypass on `develop` allows the direct push in
-the [release steps](releasing.md#prepare-the-version).
-
-Use the bypass only for that push. It skips every rule on `develop`, so a
-mistaken direct push or force push would also succeed.
+`main` does not require a pull request, because squashing would create a commit
+that `develop` lacks. [Releases](releasing.md#publish-the-release) push the same
+commits from `develop` to `main` instead.
 
 ## Pull request settings
 

@@ -1,23 +1,22 @@
 # Releasing
 
-Releases are prepared and tagged on `main`. Bring it up to date with `develop`,
-commit the new version there, and push both branches together so they stay
-identical. CI builds the published packages from the tag.
+Prepare the version in a pull request to `develop`, then bring `main` up to date
+and tag it there. Commits only move from `develop` to `main`, so the branches
+never diverge. CI builds the published packages from the tag.
 
 ## Before the first release
 
 Install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` with
-an account that can push to this repository. Pushing the release commit to
-`develop` also needs the [ruleset bypass](repository-settings.md#release-bypass).
+an account that can push to this repository.
 
 ## Prepare the version
 
-Start on `main` with everything from `develop`.
+Start a branch from an up-to-date `develop`.
 
 ```sh
-git fetch origin
-git switch main
-git merge --ff-only origin/develop
+git switch develop
+git pull --ff-only
+git switch -c release/v0.3.0
 uv version --bump minor --dry-run
 ```
 
@@ -26,25 +25,26 @@ bump for breaking changes. Before 1.0, use a minor bump for breaking changes too
 
 1. Review the proposed version, then omit `--dry-run` to apply it.
 2. In the [changelog](../CHANGELOG.md), move the unreleased entries under a
-   heading such as `## 0.2.0 - 2027-01-05`. Leave an empty Unreleased section
+   heading such as `## 0.3.0 - 2027-01-05`. Leave an empty Unreleased section
    above it.
 3. Update the version in the install commands in the [README](../README.md) and
    the [Python API](python-api.md#install-the-library) article.
 4. Run `make check` and `make dist-check`.
 5. Commit `pyproject.toml`, `uv.lock`, the changelog, and both articles with a
-   message such as `chore(release): prepare v0.2.0`.
-
-Push the commit to both branches in one step.
-
-```sh
-git push --atomic origin main main:develop
-```
-
-`--atomic` updates both branches or neither. If a pull request reached `develop`
-in the meantime, the push fails. Run `git fetch origin`, then
-`git rebase origin/develop`, and push again.
+   message such as `chore(release): prepare v0.3.0`.
+6. Open a [pull request](pull-requests.md) into `develop` and merge it after CI
+   passes.
 
 ## Publish the release
+
+Merge `develop` into `main` with a fast-forward, which keeps the same commits.
+
+```sh
+git fetch origin
+git switch main
+git merge --ff-only origin/develop
+git push
+```
 
 Wait for CI to pass on `main`, then run `make release` there. You do not need
 to create or check out the tag yourself. The command:
@@ -69,7 +69,7 @@ same as selecting **Publish release** on GitHub or running this command with
 the release's tag.
 
 ```sh
-gh release edit v0.2.0 --draft=false
+gh release edit v0.3.0 --draft=false
 ```
 
 ## Recover from a failure

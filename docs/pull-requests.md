@@ -1,7 +1,8 @@
 # Branches and pull requests
 
 `develop` is the default branch and accepts changes only through pull requests.
-`main` holds released code. Releases are [prepared and tagged](releasing.md) there.
+`main` holds released code. It catches up to `develop` at each
+[release](releasing.md) and is tagged there.
 Both keep a linear history without merge commits.
 
 ## Open a pull request
