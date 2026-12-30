@@ -6,6 +6,7 @@
 
 - Complete function, constant, variable, and command names with Tab at the
   interactive prompt.
+- Suggest a similar name when a function, constant, or variable is misspelled.
 
 ## 0.2.0 - 2026-12-29
 

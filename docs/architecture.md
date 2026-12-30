@@ -89,6 +89,11 @@ one-shot calculations and interactive sessions.
 [`errors.py`](../src/pycalc/errors.py) also supplies `describe_error`, which
 gives one-shot, interactive, and batch modes the same message for deep nesting.
 
+For an unknown name, the parser collects the names that fit: only functions for a
+call, or any built-in name or variable otherwise.
+[`suggestions.py`](../src/pycalc/suggestions.py) picks the closest one, if any is
+similar enough, and the parser adds it to the message.
+
 ## Token output
 
 With `--tokens`, the CLI prints the tokenizer's tuple as JSON and skips

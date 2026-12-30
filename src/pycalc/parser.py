@@ -16,6 +16,7 @@ from .operators import (
     BinaryOp,
     Number,
 )
+from .suggestions import closest_name
 from .tokenizer import NUMBER_PATTERN, Tokens
 
 type ParseResult = tuple[Node, int]
@@ -42,6 +43,13 @@ def describe_unknown_name(name: str, names: Names | None, is_call: bool) -> str:
     if names is None:
         return f"unknown name {name!r}"
     return f"unassigned variable {name!r}"
+
+
+def describe_suggestion(name: str, names: Names | None, is_call: bool) -> str:
+    """Suggest a similar name that fits the usage, or return an empty string."""
+    values = () if is_call else (*CONSTANTS, PREVIOUS_RESULT, *(names or ()))
+    suggestion = closest_name(name, (*FUNCTIONS, *values))
+    return f" (did you mean {suggestion!r}?)" if suggestion else ""
 
 
 def parse_arguments(
@@ -86,7 +94,8 @@ def parse_name(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:
     if names and name in names:
         return LiteralNode(names[name]), pos + 1
     is_call = peek(tokens, pos + 1) == "("
-    raise ParseError(describe_unknown_name(name, names, is_call), pos)
+    problem = describe_unknown_name(name, names, is_call)
+    raise ParseError(problem + describe_suggestion(name, names, is_call), pos)
 
 
 def parse_group(tokens: Tokens, pos: int, names: Names | None) -> ParseResult:

@@ -95,3 +95,11 @@ The caret marks where parsing failed. Supply the missing operand or remove
 the extra operator. For multiline input, the diagnostic shows just the
 affected line. Line and column numbers start at one. See
 [Common mistakes](expressions.md#common-mistakes) for frequent causes.
+
+If a misspelled name is close to a known one, the message suggests it.
+
+```text
+Error: unknown function 'sqr' (did you mean 'sqrt'?) at line 1, column 1
+sqr(2)
+^
+```
