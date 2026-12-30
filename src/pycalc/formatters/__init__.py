@@ -38,7 +38,19 @@ FORMATTERS: Final[Mapping[str, Callable[[Node], str]]] = MappingProxyType(
 
 
 def format_ast(node: Node, output_format: str = "tree") -> str:
-    """Render an expression tree without evaluating it."""
+    """Render an expression tree without evaluating it.
+
+    ``output_format`` is one of the names in `FORMATTERS`.
+
+    >>> from pycalc import parse_source
+    >>> format_ast(parse_source("2 + 3 * 4"), "sexpr")
+    '(+ 2 (* 3 4))'
+
+    Raises:
+
+    - ValueError for an unknown format, or a number that JSON or YAML cannot hold.
+    - RecursionError for a tree that is too deep to render.
+    """
     if output_format not in FORMATTERS:
         raise ValueError(f"unknown AST format: {output_format}")
     return FORMATTERS[output_format](node)

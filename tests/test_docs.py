@@ -2,12 +2,14 @@ import doctest
 import re
 import shlex
 from pathlib import Path
+from types import ModuleType
 from urllib.parse import unquote, urlsplit
 
 import pytest
 from markdown_it import MarkdownIt
 
-from pycalc import calculate, parse_source
+import pycalc
+from pycalc import calculate, calculator, formatters, parse_source
 from pycalc.cli import main
 from pycalc.formatters import format_ast
 
@@ -94,6 +96,13 @@ def test_documented_commands(capsys: pytest.CaptureFixture[str]) -> None:
     for command, expected in examples:
         assert main(shlex.split(command)) == 0
         assert capsys.readouterr().out == expected, command
+
+
+@pytest.mark.parametrize("module", [pycalc, calculator, formatters])
+def test_docstring_examples(module: ModuleType) -> None:
+    results = doctest.testmod(module)
+    assert results.attempted
+    assert results.failed == 0
 
 
 def test_architecture_tree() -> None:
