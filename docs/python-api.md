@@ -9,7 +9,7 @@ The public type alias `Number` represents `int | float`.
 Add pycalc to a uv project.
 
 ```sh
-uv add git+https://github.com/rmkane/pycalc@v0.2.0
+uv add git+https://github.com/rmkane/pycalc@v0.3.0
 ```
 
 To try it from a checkout instead, start Python with `uv run python`.

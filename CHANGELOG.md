@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-29
+
 ### Added
 
 - Complete function, constant, variable, and command names with Tab at the
